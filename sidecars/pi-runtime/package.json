@@ -1,0 +1,12 @@
+{
+  "name": "scholar-pi-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@earendil-works/pi-ai": "1.6.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.3"
+  }
+}

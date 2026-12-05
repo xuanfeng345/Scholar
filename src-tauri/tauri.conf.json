@@ -1,0 +1,72 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Scholar",
+  "version": "0.1.0",
+  "identifier": "org.scholar.workstation",
+  "build": {
+    "beforeDevCommand": "pnpm prepare:pdf && pnpm dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Scholar",
+        "width": 1200,
+        "height": 760,
+        "minWidth": 860,
+        "minHeight": 580,
+        "backgroundColor": "#F0EEEA",
+        "decorations": false,
+        "shadow": true,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' asset: http://asset.localhost blob: data:; font-src 'self' blob: data:; connect-src 'self' ipc: http://ipc.localhost asset: http://asset.localhost scholar-pdf: http://scholar-pdf.localhost; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'none'",
+      "assetProtocol": {
+        "enable": true,
+        "scope": []
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "",
+      "requireSignedVersion": true
+    }
+  },
+  "bundle": {
+    "active": true,
+    "useLocalToolsDir": true,
+    "icon": [
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "resources": {
+      "../.build/parser/scholar-parser/": "parser/",
+      "../licenses/": "licenses/",
+      "../LICENSE": "LICENSE",
+      "../THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md"
+    },
+    "targets": [
+      "nsis"
+    ],
+    "shortDescription": "本地科研论文阅读工作站",
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "SimpChinese",
+          "English"
+        ],
+        "displayLanguageSelector": false
+      }
+    }
+  }
+}

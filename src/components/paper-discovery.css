@@ -1,0 +1,48 @@
+.paper-discovery {
+  color: var(--text);
+  width: min(740px, 90vw);
+}
+.paper-discovery::backdrop {
+  background: #191a1860;
+}
+.paper-discovery .panel-heading {
+  margin-bottom: 8px;
+}
+.discovery-form textarea {
+  resize: vertical;
+}
+.discovery-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.discovery-form > .discovery-actions {
+  margin-bottom: 14px;
+}
+.discovery-actions select {
+  max-width: 100%;
+  min-width: 0;
+}
+.discovery-error {
+  color: var(--danger);
+}
+.discovery-results h3 {
+  font-size: 14px;
+}
+.discovery-results article {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.discovery-results h4 {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+.discovery-results p {
+  margin: 4px 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.discovery-results .discovery-actions {
+  margin-top: 8px;
+}

@@ -1,0 +1,59 @@
+.startup-screen {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+}
+.startup-mark {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+}
+.startup-mark h1 {
+  position: relative;
+  margin: 0;
+  color: var(--muted);
+  font:
+    600 clamp(54px, 7vw, 90px) / 1.1 "Segoe UI Variable",
+    "Segoe UI",
+    sans-serif;
+  letter-spacing: -0.06em;
+}
+.startup-mark h1 span {
+  position: absolute;
+  inset: 0;
+  color: var(--text);
+  clip-path: inset(0 calc(100% - var(--startup-completion)) 0 0);
+  transition: clip-path 100ms linear;
+}
+.startup-track {
+  width: min(68vw, 230px);
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--line);
+}
+.startup-track > span {
+  display: block;
+  width: var(--startup-completion);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--text);
+  transition: width 100ms linear;
+}
+.startup-screen .boot-error {
+  max-width: min(620px, 85vw);
+}
+.startup-screen .boot-error h1 {
+  font-size: 19px;
+}
+.startup-screen .boot-error pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: reduce) {
+  .startup-mark h1 span,
+  .startup-track > span {
+    transition: none;
+  }
+}

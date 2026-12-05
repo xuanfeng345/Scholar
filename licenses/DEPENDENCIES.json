@@ -1,0 +1,3166 @@
+{
+  "scope": "Windows build inputs including development/build-time dependencies; superset of distributed runtime",
+  "packages": [
+    {
+      "ecosystem": "rust",
+      "name": "adler2",
+      "version": "2.0.1",
+      "declared_license": "0BSD OR MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/adler2-2.0.1/LICENSE-0BSD",
+        "licenses/rust/adler2-2.0.1/LICENSE-APACHE",
+        "licenses/rust/adler2-2.0.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "ahash",
+      "version": "0.8.12",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/ahash-0.8.12/LICENSE-APACHE",
+        "licenses/rust/ahash-0.8.12/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "aho-corasick",
+      "version": "1.1.5",
+      "declared_license": "Unlicense OR MIT",
+      "license_files": [
+        "licenses/rust/aho-corasick-1.1.5/COPYING",
+        "licenses/rust/aho-corasick-1.1.5/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "alloc-no-stdlib",
+      "version": "3.0.0",
+      "declared_license": "BSD-3-Clause",
+      "license_files": [
+        "licenses/rust/alloc-no-stdlib-3.0.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "alloc-stdlib",
+      "version": "0.3.0",
+      "declared_license": "BSD-3-Clause",
+      "license_files": []
+    },
+    {
+      "ecosystem": "rust",
+      "name": "anyhow",
+      "version": "1.0.104",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/anyhow-1.0.104/LICENSE-APACHE",
+        "licenses/rust/anyhow-1.0.104/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "atomic-waker",
+      "version": "1.1.2",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/atomic-waker-1.1.2/LICENSE-APACHE",
+        "licenses/rust/atomic-waker-1.1.2/LICENSE-MIT",
+        "licenses/rust/atomic-waker-1.1.2/LICENSE-THIRD-PARTY"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "autocfg",
+      "version": "1.5.1",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/autocfg-1.5.1/LICENSE-APACHE",
+        "licenses/rust/autocfg-1.5.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "base64",
+      "version": "0.22.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/base64-0.22.1/LICENSE-APACHE",
+        "licenses/rust/base64-0.22.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "base64",
+      "version": "0.23.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/base64-0.23.1/LICENSE-APACHE",
+        "licenses/rust/base64-0.23.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "bit-set",
+      "version": "0.8.0",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/bit-set-0.8.0/LICENSE-APACHE",
+        "licenses/rust/bit-set-0.8.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "bit-vec",
+      "version": "0.8.0",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/bit-vec-0.8.0/LICENSE-APACHE",
+        "licenses/rust/bit-vec-0.8.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "bitflags",
+      "version": "1.3.2",
+      "declared_license": "MIT/Apache-2.0",
+      "license_files": [
+        "licenses/rust/bitflags-1.3.2/LICENSE-APACHE",
+        "licenses/rust/bitflags-1.3.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "bitflags",
+      "version": "2.13.2",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/bitflags-2.13.2/LICENSE-APACHE",
+        "licenses/rust/bitflags-2.13.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "block-buffer",
+      "version": "0.10.4",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/block-buffer-0.10.4/LICENSE-APACHE",
+        "licenses/rust/block-buffer-0.10.4/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "brotli",
+      "version": "9.1.1",
+      "declared_license": "BSD-3-Clause AND MIT",
+      "license_files": [
+        "licenses/rust/brotli-9.1.1/LICENSE.BSD-3-Clause",
+        "licenses/rust/brotli-9.1.1/LICENSE.MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "brotli-decompressor",
+      "version": "6.3.0",
+      "declared_license": "BSD-3-Clause/MIT",
+      "license_files": [
+        "licenses/rust/brotli-decompressor-6.3.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "bs58",
+      "version": "0.5.1",
+      "declared_license": "MIT/Apache-2.0",
+      "license_files": [
+        "licenses/rust/bs58-0.5.1/LICENSE-APACHE",
+        "licenses/rust/bs58-0.5.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "byteorder",
+      "version": "1.5.0",
+      "declared_license": "Unlicense OR MIT",
+      "license_files": [
+        "licenses/rust/byteorder-1.5.0/COPYING",
+        "licenses/rust/byteorder-1.5.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "bytes",
+      "version": "1.12.1",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/bytes-1.12.1/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "camino",
+      "version": "1.2.6",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/camino-1.2.6/LICENSE-APACHE",
+        "licenses/rust/camino-1.2.6/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "cargo-platform",
+      "version": "0.1.9",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/cargo-platform-0.1.9/LICENSE-APACHE",
+        "licenses/rust/cargo-platform-0.1.9/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "cargo_metadata",
+      "version": "0.19.2",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/cargo_metadata-0.19.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "cargo_toml",
+      "version": "1.0.1",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/cargo_toml-1.0.1/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "cc",
+      "version": "1.11.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/cc-1.11.1/LICENSE-APACHE",
+        "licenses/rust/cc-1.11.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "cfb",
+      "version": "0.14.0",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/cfb-0.14.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "cfg-if",
+      "version": "1.0.5",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/cfg-if-1.0.5/LICENSE-APACHE",
+        "licenses/rust/cfg-if-1.0.5/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "chrono",
+      "version": "0.4.45",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/chrono-0.4.45/LICENSE.txt"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "cookie",
+      "version": "0.18.2",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/cookie-0.18.2/LICENSE-APACHE",
+        "licenses/rust/cookie-0.18.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "cpufeatures",
+      "version": "0.2.17",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/cpufeatures-0.2.17/LICENSE-APACHE",
+        "licenses/rust/cpufeatures-0.2.17/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "crc32fast",
+      "version": "1.5.4",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/crc32fast-1.5.4/LICENSE-APACHE",
+        "licenses/rust/crc32fast-1.5.4/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "crossbeam-channel",
+      "version": "0.5.17",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/crossbeam-channel-0.5.17/LICENSE-APACHE",
+        "licenses/rust/crossbeam-channel-0.5.17/LICENSE-MIT",
+        "licenses/rust/crossbeam-channel-0.5.17/LICENSE-THIRD-PARTY"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "crossbeam-utils",
+      "version": "0.8.23",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/crossbeam-utils-0.8.23/LICENSE-APACHE",
+        "licenses/rust/crossbeam-utils-0.8.23/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "crypto-common",
+      "version": "0.1.7",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/crypto-common-0.1.7/LICENSE-APACHE",
+        "licenses/rust/crypto-common-0.1.7/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "cssparser",
+      "version": "0.37.0",
+      "declared_license": "MPL-2.0",
+      "license_files": [
+        "licenses/rust/cssparser-0.37.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "cssparser-macros",
+      "version": "0.7.1",
+      "declared_license": "MPL-2.0",
+      "license_files": [
+        "licenses/rust/cssparser-macros-0.7.1/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "ctor",
+      "version": "1.0.13",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/ctor-1.0.13/LICENSE-APACHE",
+        "licenses/rust/ctor-1.0.13/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "darling",
+      "version": "0.24.1",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/darling-0.24.1/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "darling_core",
+      "version": "0.24.1",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/darling_core-0.24.1/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "darling_macro",
+      "version": "0.24.1",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/darling_macro-0.24.1/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "defmt",
+      "version": "1.2.0",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/defmt-1.2.0/LICENSE-APACHE",
+        "licenses/rust/defmt-1.2.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "defmt-macros",
+      "version": "1.2.0",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/defmt-macros-1.2.0/LICENSE-APACHE",
+        "licenses/rust/defmt-macros-1.2.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "defmt-parser",
+      "version": "1.1.0",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/defmt-parser-1.1.0/LICENSE-APACHE",
+        "licenses/rust/defmt-parser-1.1.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "deranged",
+      "version": "0.5.9",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/deranged-0.5.9/LICENSE-Apache",
+        "licenses/rust/deranged-0.5.9/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "derive_more",
+      "version": "2.1.1",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/derive_more-2.1.1/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "derive_more-impl",
+      "version": "2.1.1",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/derive_more-impl-2.1.1/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "digest",
+      "version": "0.10.7",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/digest-0.10.7/LICENSE-APACHE",
+        "licenses/rust/digest-0.10.7/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "dirs",
+      "version": "7.0.0",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/dirs-7.0.0/LICENSE-APACHE",
+        "licenses/rust/dirs-7.0.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "dirs-sys",
+      "version": "0.5.0",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/dirs-sys-0.5.0/LICENSE-APACHE",
+        "licenses/rust/dirs-sys-0.5.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "displaydoc",
+      "version": "0.2.7",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/displaydoc-0.2.7/LICENSE-APACHE",
+        "licenses/rust/displaydoc-0.2.7/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "dom_query",
+      "version": "0.28.0",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/dom_query-0.28.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "dpi",
+      "version": "0.1.2",
+      "declared_license": "Apache-2.0 AND MIT",
+      "license_files": [
+        "licenses/rust/dpi-0.1.2/LICENSE",
+        "licenses/rust/dpi-0.1.2/LICENSE-LIBM-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "dtoa",
+      "version": "1.0.11",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/dtoa-1.0.11/LICENSE-APACHE",
+        "licenses/rust/dtoa-1.0.11/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "dtoa-short",
+      "version": "0.3.5",
+      "declared_license": "MPL-2.0",
+      "license_files": [
+        "licenses/rust/dtoa-short-0.3.5/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "dunce",
+      "version": "1.0.5",
+      "declared_license": "CC0-1.0 OR MIT-0 OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/dunce-1.0.5/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "dyn-clone",
+      "version": "1.0.20",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/dyn-clone-1.0.20/LICENSE-APACHE",
+        "licenses/rust/dyn-clone-1.0.20/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "embed-resource",
+      "version": "3.0.12",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/embed-resource-3.0.12/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "equivalent",
+      "version": "1.0.3",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/equivalent-1.0.3/LICENSE-APACHE",
+        "licenses/rust/equivalent-1.0.3/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "erased-serde",
+      "version": "0.4.11",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/erased-serde-0.4.11/LICENSE-APACHE",
+        "licenses/rust/erased-serde-0.4.11/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "fallible-iterator",
+      "version": "0.3.0",
+      "declared_license": "MIT/Apache-2.0",
+      "license_files": [
+        "licenses/rust/fallible-iterator-0.3.0/LICENSE-APACHE",
+        "licenses/rust/fallible-iterator-0.3.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "fallible-streaming-iterator",
+      "version": "0.1.9",
+      "declared_license": "MIT/Apache-2.0",
+      "license_files": [
+        "licenses/rust/fallible-streaming-iterator-0.1.9/LICENSE-APACHE",
+        "licenses/rust/fallible-streaming-iterator-0.1.9/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "fastrand",
+      "version": "2.5.0",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/fastrand-2.5.0/LICENSE-APACHE",
+        "licenses/rust/fastrand-2.5.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "fdeflate",
+      "version": "0.3.7",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/fdeflate-0.3.7/LICENSE-APACHE",
+        "licenses/rust/fdeflate-0.3.7/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "find-msvc-tools",
+      "version": "0.1.15",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/find-msvc-tools-0.1.15/LICENSE-APACHE",
+        "licenses/rust/find-msvc-tools-0.1.15/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "flate2",
+      "version": "1.1.11",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/flate2-1.1.11/LICENSE-APACHE",
+        "licenses/rust/flate2-1.1.11/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "fnv",
+      "version": "1.0.7",
+      "declared_license": "Apache-2.0 / MIT",
+      "license_files": [
+        "licenses/rust/fnv-1.0.7/LICENSE-APACHE",
+        "licenses/rust/fnv-1.0.7/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "foldhash",
+      "version": "0.2.0",
+      "declared_license": "Zlib",
+      "license_files": [
+        "licenses/rust/foldhash-0.2.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "form_urlencoded",
+      "version": "1.2.2",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/form_urlencoded-1.2.2/LICENSE-APACHE",
+        "licenses/rust/form_urlencoded-1.2.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "fs2",
+      "version": "0.4.3",
+      "declared_license": "MIT/Apache-2.0",
+      "license_files": [
+        "licenses/rust/fs2-0.4.3/LICENSE-APACHE",
+        "licenses/rust/fs2-0.4.3/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "futures-channel",
+      "version": "0.3.34",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/futures-channel-0.3.34/LICENSE-APACHE",
+        "licenses/rust/futures-channel-0.3.34/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "futures-core",
+      "version": "0.3.34",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/futures-core-0.3.34/LICENSE-APACHE",
+        "licenses/rust/futures-core-0.3.34/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "futures-io",
+      "version": "0.3.34",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/futures-io-0.3.34/LICENSE-APACHE",
+        "licenses/rust/futures-io-0.3.34/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "futures-macro",
+      "version": "0.3.34",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/futures-macro-0.3.34/LICENSE-APACHE",
+        "licenses/rust/futures-macro-0.3.34/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "futures-sink",
+      "version": "0.3.34",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/futures-sink-0.3.34/LICENSE-APACHE",
+        "licenses/rust/futures-sink-0.3.34/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "futures-task",
+      "version": "0.3.34",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/futures-task-0.3.34/LICENSE-APACHE",
+        "licenses/rust/futures-task-0.3.34/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "futures-util",
+      "version": "0.3.34",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/futures-util-0.3.34/LICENSE-APACHE",
+        "licenses/rust/futures-util-0.3.34/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "generic-array",
+      "version": "0.14.7",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/generic-array-0.14.7/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "getrandom",
+      "version": "0.3.4",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/getrandom-0.3.4/LICENSE-APACHE",
+        "licenses/rust/getrandom-0.3.4/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "getrandom",
+      "version": "0.4.3",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/getrandom-0.4.3/LICENSE-APACHE",
+        "licenses/rust/getrandom-0.4.3/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "glob",
+      "version": "0.3.4",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/glob-0.3.4/LICENSE-APACHE",
+        "licenses/rust/glob-0.3.4/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "hashbrown",
+      "version": "0.12.3",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/hashbrown-0.12.3/LICENSE-APACHE",
+        "licenses/rust/hashbrown-0.12.3/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "hashbrown",
+      "version": "0.14.5",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/hashbrown-0.14.5/LICENSE-APACHE",
+        "licenses/rust/hashbrown-0.14.5/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "hashbrown",
+      "version": "0.17.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/hashbrown-0.17.1/LICENSE-APACHE",
+        "licenses/rust/hashbrown-0.17.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "hashlink",
+      "version": "0.9.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/hashlink-0.9.1/LICENSE-APACHE",
+        "licenses/rust/hashlink-0.9.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "heck",
+      "version": "0.5.0",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/heck-0.5.0/LICENSE-APACHE",
+        "licenses/rust/heck-0.5.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "hex",
+      "version": "0.4.3",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/hex-0.4.3/LICENSE-APACHE",
+        "licenses/rust/hex-0.4.3/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "html5ever",
+      "version": "0.39.0",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/html5ever-0.39.0/LICENSE-APACHE",
+        "licenses/rust/html5ever-0.39.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "http",
+      "version": "1.5.0",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/http-1.5.0/LICENSE-APACHE",
+        "licenses/rust/http-1.5.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "http-body",
+      "version": "1.1.0",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/http-body-1.1.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "http-body-util",
+      "version": "0.1.5",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/http-body-util-0.1.5/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "http-range",
+      "version": "0.1.6",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/http-range-0.1.6/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "httparse",
+      "version": "1.10.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/httparse-1.10.1/LICENSE-APACHE",
+        "licenses/rust/httparse-1.10.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "hyper",
+      "version": "1.12.0",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/hyper-1.12.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "hyper-tls",
+      "version": "0.6.0",
+      "declared_license": "MIT/Apache-2.0",
+      "license_files": [
+        "licenses/rust/hyper-tls-0.6.0/LICENSE-APACHE",
+        "licenses/rust/hyper-tls-0.6.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "hyper-util",
+      "version": "0.1.21",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/hyper-util-0.1.21/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "ico",
+      "version": "0.6.0",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/ico-0.6.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "icu_collections",
+      "version": "2.4.0",
+      "declared_license": "Unicode-3.0",
+      "license_files": [
+        "licenses/rust/icu_collections-2.4.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "icu_locale_core",
+      "version": "2.4.0",
+      "declared_license": "Unicode-3.0",
+      "license_files": [
+        "licenses/rust/icu_locale_core-2.4.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "icu_normalizer",
+      "version": "2.4.0",
+      "declared_license": "Unicode-3.0",
+      "license_files": [
+        "licenses/rust/icu_normalizer-2.4.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "icu_normalizer_data",
+      "version": "2.4.0",
+      "declared_license": "Unicode-3.0",
+      "license_files": [
+        "licenses/rust/icu_normalizer_data-2.4.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "icu_properties",
+      "version": "2.4.0",
+      "declared_license": "Unicode-3.0",
+      "license_files": [
+        "licenses/rust/icu_properties-2.4.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "icu_properties_data",
+      "version": "2.4.0",
+      "declared_license": "Unicode-3.0",
+      "license_files": [
+        "licenses/rust/icu_properties_data-2.4.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "icu_provider",
+      "version": "2.4.0",
+      "declared_license": "Unicode-3.0",
+      "license_files": [
+        "licenses/rust/icu_provider-2.4.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "ident_case",
+      "version": "1.0.1",
+      "declared_license": "MIT/Apache-2.0",
+      "license_files": [
+        "licenses/rust/ident_case-1.0.1/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "idna",
+      "version": "1.1.0",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/idna-1.1.0/LICENSE-APACHE",
+        "licenses/rust/idna-1.1.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "idna_adapter",
+      "version": "1.2.2",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/idna_adapter-1.2.2/LICENSE-APACHE",
+        "licenses/rust/idna_adapter-1.2.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "indexmap",
+      "version": "1.9.3",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/indexmap-1.9.3/LICENSE-APACHE",
+        "licenses/rust/indexmap-1.9.3/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "indexmap",
+      "version": "2.14.2",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/indexmap-2.14.2/LICENSE-APACHE",
+        "licenses/rust/indexmap-2.14.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "infer",
+      "version": "0.22.0",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/infer-0.22.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "ipnet",
+      "version": "2.12.2",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/ipnet-2.12.2/LICENSE-APACHE",
+        "licenses/rust/ipnet-2.12.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "itoa",
+      "version": "1.0.18",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/itoa-1.0.18/LICENSE-APACHE",
+        "licenses/rust/itoa-1.0.18/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "jiff",
+      "version": "0.2.39",
+      "declared_license": "Unlicense OR MIT",
+      "license_files": [
+        "licenses/rust/jiff-0.2.39/COPYING",
+        "licenses/rust/jiff-0.2.39/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "jiff-core",
+      "version": "0.1.2",
+      "declared_license": "Unlicense OR MIT",
+      "license_files": [
+        "licenses/rust/jiff-core-0.1.2/COPYING",
+        "licenses/rust/jiff-core-0.1.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "jiff-tzdb",
+      "version": "0.1.9",
+      "declared_license": "Unlicense OR MIT",
+      "license_files": [
+        "licenses/rust/jiff-tzdb-0.1.9/COPYING",
+        "licenses/rust/jiff-tzdb-0.1.9/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "jiff-tzdb-platform",
+      "version": "0.1.3",
+      "declared_license": "Unlicense OR MIT",
+      "license_files": [
+        "licenses/rust/jiff-tzdb-platform-0.1.3/COPYING",
+        "licenses/rust/jiff-tzdb-platform-0.1.3/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "json-patch",
+      "version": "4.2.0",
+      "declared_license": "MIT/Apache-2.0",
+      "license_files": [
+        "licenses/rust/json-patch-4.2.0/LICENSE-APACHE",
+        "licenses/rust/json-patch-4.2.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "jsonptr",
+      "version": "0.7.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/jsonptr-0.7.1/LICENSE-APACHE",
+        "licenses/rust/jsonptr-0.7.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "keyboard-types",
+      "version": "0.8.3",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/keyboard-types-0.8.3/LICENSE-APACHE",
+        "licenses/rust/keyboard-types-0.8.3/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "libc",
+      "version": "0.2.191",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/libc-0.2.191/LICENSE-APACHE",
+        "licenses/rust/libc-0.2.191/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "libsqlite3-sys",
+      "version": "0.30.1",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/libsqlite3-sys-0.30.1/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "litemap",
+      "version": "0.8.3",
+      "declared_license": "Unicode-3.0",
+      "license_files": [
+        "licenses/rust/litemap-0.8.3/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "lock_api",
+      "version": "0.4.14",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/lock_api-0.4.14/LICENSE-APACHE",
+        "licenses/rust/lock_api-0.4.14/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "log",
+      "version": "0.4.35",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/log-0.4.35/LICENSE-APACHE",
+        "licenses/rust/log-0.4.35/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "markup5ever",
+      "version": "0.39.0",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/markup5ever-0.39.0/LICENSE-APACHE",
+        "licenses/rust/markup5ever-0.39.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "memchr",
+      "version": "2.8.3",
+      "declared_license": "Unlicense OR MIT",
+      "license_files": [
+        "licenses/rust/memchr-2.8.3/COPYING",
+        "licenses/rust/memchr-2.8.3/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "mime",
+      "version": "0.3.18",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/mime-0.3.18/LICENSE-APACHE",
+        "licenses/rust/mime-0.3.18/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "minisign-verify",
+      "version": "0.3.0",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/minisign-verify-0.3.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "miniz_oxide",
+      "version": "0.8.9",
+      "declared_license": "MIT OR Zlib OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/miniz_oxide-0.8.9/LICENSE",
+        "licenses/rust/miniz_oxide-0.8.9/LICENSE-APACHE.md",
+        "licenses/rust/miniz_oxide-0.8.9/LICENSE-MIT.md",
+        "licenses/rust/miniz_oxide-0.8.9/LICENSE-ZLIB.md"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "miniz_oxide",
+      "version": "0.9.1",
+      "declared_license": "MIT OR Zlib OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/miniz_oxide-0.9.1/LICENSE",
+        "licenses/rust/miniz_oxide-0.9.1/LICENSE-APACHE.md",
+        "licenses/rust/miniz_oxide-0.9.1/LICENSE-MIT.md",
+        "licenses/rust/miniz_oxide-0.9.1/LICENSE-ZLIB.md"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "mio",
+      "version": "1.2.4",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/mio-1.2.4/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "muda",
+      "version": "0.20.0",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/muda-0.20.0/LICENSE-APACHE",
+        "licenses/rust/muda-0.20.0/LICENSE-MIT",
+        "licenses/rust/muda-0.20.0/LICENSE.spdx"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "native-tls",
+      "version": "0.2.18",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/native-tls-0.2.18/LICENSE-APACHE",
+        "licenses/rust/native-tls-0.2.18/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "new_debug_unreachable",
+      "version": "1.0.6",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/new_debug_unreachable-1.0.6/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "num-conv",
+      "version": "0.2.2",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/num-conv-0.2.2/LICENSE-Apache",
+        "licenses/rust/num-conv-0.2.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "num-traits",
+      "version": "0.2.19",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/num-traits-0.2.19/LICENSE-APACHE",
+        "licenses/rust/num-traits-0.2.19/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "once_cell",
+      "version": "1.21.4",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/once_cell-1.21.4/LICENSE-APACHE",
+        "licenses/rust/once_cell-1.21.4/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "option-ext",
+      "version": "0.2.0",
+      "declared_license": "MPL-2.0",
+      "license_files": [
+        "licenses/rust/option-ext-0.2.0/LICENSE.txt"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "parking_lot",
+      "version": "0.12.5",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/parking_lot-0.12.5/LICENSE-APACHE",
+        "licenses/rust/parking_lot-0.12.5/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "parking_lot_core",
+      "version": "0.9.12",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/parking_lot_core-0.9.12/LICENSE-APACHE",
+        "licenses/rust/parking_lot_core-0.9.12/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "percent-encoding",
+      "version": "2.3.2",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/percent-encoding-2.3.2/LICENSE-APACHE",
+        "licenses/rust/percent-encoding-2.3.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "phf",
+      "version": "0.13.1",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/phf-0.13.1/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "phf_codegen",
+      "version": "0.13.1",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/phf_codegen-0.13.1/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "phf_generator",
+      "version": "0.13.1",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/phf_generator-0.13.1/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "phf_macros",
+      "version": "0.13.1",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/phf_macros-0.13.1/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "phf_shared",
+      "version": "0.13.1",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/phf_shared-0.13.1/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "pin-project-lite",
+      "version": "0.2.17",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/pin-project-lite-0.2.17/LICENSE-APACHE",
+        "licenses/rust/pin-project-lite-0.2.17/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "pkg-config",
+      "version": "0.3.34",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/pkg-config-0.3.34/LICENSE-APACHE",
+        "licenses/rust/pkg-config-0.3.34/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "plist",
+      "version": "1.10.3",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/plist-1.10.3/LICENCE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "png",
+      "version": "0.18.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/png-0.18.1/LICENSE-APACHE",
+        "licenses/rust/png-0.18.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "potential_utf",
+      "version": "0.1.6",
+      "declared_license": "Unicode-3.0",
+      "license_files": [
+        "licenses/rust/potential_utf-0.1.6/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "powerfmt",
+      "version": "0.2.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/powerfmt-0.2.1/LICENSE-Apache",
+        "licenses/rust/powerfmt-0.2.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "precomputed-hash",
+      "version": "0.1.1",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/precomputed-hash-0.1.1/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "proc-macro2",
+      "version": "1.0.107",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/proc-macro2-1.0.107/LICENSE-APACHE",
+        "licenses/rust/proc-macro2-1.0.107/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "quick-xml",
+      "version": "0.42.0",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/quick-xml-0.42.0/LICENSE-MIT.md"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "quote",
+      "version": "1.0.47",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/quote-1.0.47/LICENSE-APACHE",
+        "licenses/rust/quote-1.0.47/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "raw-window-handle",
+      "version": "0.6.2",
+      "declared_license": "MIT OR Apache-2.0 OR Zlib",
+      "license_files": [
+        "licenses/rust/raw-window-handle-0.6.2/LICENSE-APACHE.md",
+        "licenses/rust/raw-window-handle-0.6.2/LICENSE-MIT.md",
+        "licenses/rust/raw-window-handle-0.6.2/LICENSE-ZLIB.md"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "ref-cast",
+      "version": "1.0.27",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/ref-cast-1.0.27/LICENSE-APACHE",
+        "licenses/rust/ref-cast-1.0.27/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "ref-cast-impl",
+      "version": "1.0.27",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/ref-cast-impl-1.0.27/LICENSE-APACHE",
+        "licenses/rust/ref-cast-impl-1.0.27/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "regex",
+      "version": "1.13.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/regex-1.13.1/LICENSE-APACHE",
+        "licenses/rust/regex-1.13.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "regex-automata",
+      "version": "0.4.18",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/regex-automata-0.4.18/LICENSE-APACHE",
+        "licenses/rust/regex-automata-0.4.18/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "regex-syntax",
+      "version": "0.8.11",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/regex-syntax-0.8.11/LICENSE-APACHE",
+        "licenses/rust/regex-syntax-0.8.11/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "reqwest",
+      "version": "0.13.5",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/reqwest-0.13.5/LICENSE-APACHE",
+        "licenses/rust/reqwest-0.13.5/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "rfd",
+      "version": "0.17.2",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/rfd-0.17.2/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "rusqlite",
+      "version": "0.32.1",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/rusqlite-0.32.1/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "rustc-hash",
+      "version": "2.1.3",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/rustc-hash-2.1.3/LICENSE-APACHE",
+        "licenses/rust/rustc-hash-2.1.3/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "rustc_version",
+      "version": "0.4.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/rustc_version-0.4.1/LICENSE-APACHE",
+        "licenses/rust/rustc_version-0.4.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "rustls-pki-types",
+      "version": "1.15.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/rustls-pki-types-1.15.1/LICENSE-APACHE",
+        "licenses/rust/rustls-pki-types-1.15.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "same-file",
+      "version": "1.0.6",
+      "declared_license": "Unlicense/MIT",
+      "license_files": [
+        "licenses/rust/same-file-1.0.6/COPYING",
+        "licenses/rust/same-file-1.0.6/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "schannel",
+      "version": "0.1.30",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/schannel-0.1.30/LICENSE.md"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "schemars",
+      "version": "0.8.22",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/schemars-0.8.22/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "schemars",
+      "version": "0.9.0",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/schemars-0.9.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "schemars",
+      "version": "1.2.3",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/schemars-1.2.3/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "schemars_derive",
+      "version": "0.8.22",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/schemars_derive-0.8.22/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "scopeguard",
+      "version": "1.2.0",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/scopeguard-1.2.0/LICENSE-APACHE",
+        "licenses/rust/scopeguard-1.2.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "selectors",
+      "version": "0.38.0",
+      "declared_license": "MPL-2.0",
+      "license_files": []
+    },
+    {
+      "ecosystem": "rust",
+      "name": "semver",
+      "version": "1.0.28",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/semver-1.0.28/LICENSE-APACHE",
+        "licenses/rust/semver-1.0.28/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "serde",
+      "version": "1.0.229",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/serde-1.0.229/LICENSE-APACHE",
+        "licenses/rust/serde-1.0.229/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "serde-untagged",
+      "version": "0.1.9",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/serde-untagged-0.1.9/LICENSE-APACHE",
+        "licenses/rust/serde-untagged-0.1.9/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "serde_core",
+      "version": "1.0.229",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/serde_core-1.0.229/LICENSE-APACHE",
+        "licenses/rust/serde_core-1.0.229/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "serde_derive",
+      "version": "1.0.229",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/serde_derive-1.0.229/LICENSE-APACHE",
+        "licenses/rust/serde_derive-1.0.229/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "serde_derive_internals",
+      "version": "0.29.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/serde_derive_internals-0.29.1/LICENSE-APACHE",
+        "licenses/rust/serde_derive_internals-0.29.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "serde_json",
+      "version": "1.0.154",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/serde_json-1.0.154/LICENSE-APACHE",
+        "licenses/rust/serde_json-1.0.154/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "serde_repr",
+      "version": "0.1.21",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/serde_repr-0.1.21/LICENSE-APACHE",
+        "licenses/rust/serde_repr-0.1.21/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "serde_spanned",
+      "version": "1.1.3",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/serde_spanned-1.1.3/LICENSE-APACHE",
+        "licenses/rust/serde_spanned-1.1.3/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "serde_with",
+      "version": "3.24.0",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/serde_with-3.24.0/LICENSE-APACHE",
+        "licenses/rust/serde_with-3.24.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "serde_with_macros",
+      "version": "3.24.0",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/serde_with_macros-3.24.0/LICENSE-APACHE",
+        "licenses/rust/serde_with_macros-3.24.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "serialize-to-javascript",
+      "version": "0.1.2",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/serialize-to-javascript-0.1.2/LICENSE-APACHE",
+        "licenses/rust/serialize-to-javascript-0.1.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "serialize-to-javascript-impl",
+      "version": "0.1.2",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/serialize-to-javascript-impl-0.1.2/LICENSE-APACHE",
+        "licenses/rust/serialize-to-javascript-impl-0.1.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "servo_arc",
+      "version": "0.4.3",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/servo_arc-0.4.3/LICENSE-APACHE",
+        "licenses/rust/servo_arc-0.4.3/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "sha2",
+      "version": "0.10.9",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/sha2-0.10.9/LICENSE-APACHE",
+        "licenses/rust/sha2-0.10.9/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "shlex",
+      "version": "2.0.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/shlex-2.0.1/LICENSE-APACHE",
+        "licenses/rust/shlex-2.0.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "simd-adler32",
+      "version": "0.3.10",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/simd-adler32-0.3.10/LICENSE.md"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "siphasher",
+      "version": "1.0.4",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/siphasher-1.0.4/COPYING",
+        "licenses/rust/siphasher-1.0.4/LICENSE-APACHE",
+        "licenses/rust/siphasher-1.0.4/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "slab",
+      "version": "0.4.12",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/slab-0.4.12/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "smallvec",
+      "version": "1.16.5",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/smallvec-1.16.5/LICENSE-APACHE",
+        "licenses/rust/smallvec-1.16.5/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "socket2",
+      "version": "0.6.5",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/socket2-0.6.5/LICENSE-APACHE",
+        "licenses/rust/socket2-0.6.5/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "softbuffer",
+      "version": "0.4.8",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/softbuffer-0.4.8/LICENSE-APACHE",
+        "licenses/rust/softbuffer-0.4.8/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "stable_deref_trait",
+      "version": "1.2.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/stable_deref_trait-1.2.1/LICENSE-APACHE",
+        "licenses/rust/stable_deref_trait-1.2.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "static_vcruntime",
+      "version": "3.0.0",
+      "declared_license": "MIT OR Apache-2.0 OR Zlib",
+      "license_files": [
+        "licenses/rust/static_vcruntime-3.0.0/LICENSE",
+        "licenses/rust/static_vcruntime-3.0.0/LICENSE-APACHE",
+        "licenses/rust/static_vcruntime-3.0.0/LICENSE-MIT",
+        "licenses/rust/static_vcruntime-3.0.0/LICENSE-ZLIB"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "string_cache",
+      "version": "0.9.0",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/string_cache-0.9.0/LICENSE-APACHE",
+        "licenses/rust/string_cache-0.9.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "string_cache_codegen",
+      "version": "0.6.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/string_cache_codegen-0.6.1/LICENSE-APACHE",
+        "licenses/rust/string_cache_codegen-0.6.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "strsim",
+      "version": "0.11.1",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/strsim-0.11.1/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "syn",
+      "version": "2.0.119",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/syn-2.0.119/LICENSE-APACHE",
+        "licenses/rust/syn-2.0.119/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "syn",
+      "version": "3.0.9",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/syn-3.0.9/LICENSE-APACHE",
+        "licenses/rust/syn-3.0.9/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "sync_wrapper",
+      "version": "1.0.2",
+      "declared_license": "Apache-2.0",
+      "license_files": [
+        "licenses/rust/sync_wrapper-1.0.2/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "synstructure",
+      "version": "0.14.0",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/synstructure-0.14.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tao",
+      "version": "0.37.2",
+      "declared_license": "Apache-2.0",
+      "license_files": [
+        "licenses/rust/tao-0.37.2/LICENSE",
+        "licenses/rust/tao-0.37.2/LICENSE.spdx"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tauri",
+      "version": "2.12.5",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/tauri-2.12.5/LICENSE-APACHE-2.0",
+        "licenses/rust/tauri-2.12.5/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tauri-build",
+      "version": "2.7.4",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/tauri-build-2.7.4/LICENSE-APACHE-2.0",
+        "licenses/rust/tauri-build-2.7.4/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tauri-codegen",
+      "version": "2.7.4",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/tauri-codegen-2.7.4/LICENSE-APACHE-2.0",
+        "licenses/rust/tauri-codegen-2.7.4/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tauri-macros",
+      "version": "2.7.4",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/tauri-macros-2.7.4/LICENSE-APACHE-2.0",
+        "licenses/rust/tauri-macros-2.7.4/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tauri-plugin",
+      "version": "2.7.2",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": []
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tauri-plugin-dialog",
+      "version": "2.8.4",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/tauri-plugin-dialog-2.8.4/LICENSE.spdx",
+        "licenses/rust/tauri-plugin-dialog-2.8.4/LICENSE_APACHE-2.0",
+        "licenses/rust/tauri-plugin-dialog-2.8.4/LICENSE_MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tauri-plugin-fs",
+      "version": "2.7.1",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/tauri-plugin-fs-2.7.1/LICENSE.spdx",
+        "licenses/rust/tauri-plugin-fs-2.7.1/LICENSE_APACHE-2.0",
+        "licenses/rust/tauri-plugin-fs-2.7.1/LICENSE_MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tauri-plugin-updater",
+      "version": "2.14.1",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/tauri-plugin-updater-2.14.1/LICENSE.spdx",
+        "licenses/rust/tauri-plugin-updater-2.14.1/LICENSE_APACHE-2.0",
+        "licenses/rust/tauri-plugin-updater-2.14.1/LICENSE_MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tauri-runtime",
+      "version": "2.12.2",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/tauri-runtime-2.12.2/LICENSE-APACHE-2.0",
+        "licenses/rust/tauri-runtime-2.12.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tauri-runtime-wry",
+      "version": "2.12.3",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/tauri-runtime-wry-2.12.3/LICENSE-APACHE-2.0",
+        "licenses/rust/tauri-runtime-wry-2.12.3/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tauri-utils",
+      "version": "2.10.2",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/tauri-utils-2.10.2/LICENSE-APACHE-2.0",
+        "licenses/rust/tauri-utils-2.10.2/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tauri-winres",
+      "version": "0.3.7",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/tauri-winres-0.3.7/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tempfile",
+      "version": "3.27.0",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/tempfile-3.27.0/LICENSE-APACHE",
+        "licenses/rust/tempfile-3.27.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tendril",
+      "version": "0.5.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/tendril-0.5.1/LICENSE-APACHE",
+        "licenses/rust/tendril-0.5.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "thiserror",
+      "version": "2.0.21",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/thiserror-2.0.21/LICENSE-APACHE",
+        "licenses/rust/thiserror-2.0.21/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "thiserror-impl",
+      "version": "2.0.21",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/thiserror-impl-2.0.21/LICENSE-APACHE",
+        "licenses/rust/thiserror-impl-2.0.21/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "time",
+      "version": "0.3.55",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/time-0.3.55/LICENSE-Apache",
+        "licenses/rust/time-0.3.55/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "time-core",
+      "version": "0.1.9",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/time-core-0.1.9/LICENSE-Apache",
+        "licenses/rust/time-core-0.1.9/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "time-macros",
+      "version": "0.2.32",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/time-macros-0.2.32/LICENSE-Apache",
+        "licenses/rust/time-macros-0.2.32/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tinystr",
+      "version": "0.8.5",
+      "declared_license": "Unicode-3.0",
+      "license_files": [
+        "licenses/rust/tinystr-0.8.5/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tinyvec",
+      "version": "1.13.3",
+      "declared_license": "Zlib OR Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/tinyvec-1.13.3/LICENSE-APACHE.md",
+        "licenses/rust/tinyvec-1.13.3/LICENSE-MIT.md",
+        "licenses/rust/tinyvec-1.13.3/LICENSE-ZLIB.md"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tokio",
+      "version": "1.54.1",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/tokio-1.54.1/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tokio-macros",
+      "version": "2.7.2",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/tokio-macros-2.7.2/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tokio-native-tls",
+      "version": "0.3.1",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/tokio-native-tls-0.3.1/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tokio-util",
+      "version": "0.7.20",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/tokio-util-0.7.20/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "toml",
+      "version": "1.2.1+spec-1.1.0",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/toml-1.2.1+spec-1.1.0/LICENSE-APACHE",
+        "licenses/rust/toml-1.2.1+spec-1.1.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "toml_datetime",
+      "version": "1.1.3+spec-1.1.0",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/toml_datetime-1.1.3+spec-1.1.0/LICENSE-APACHE",
+        "licenses/rust/toml_datetime-1.1.3+spec-1.1.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "toml_parser",
+      "version": "1.1.5+spec-1.1.0",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/toml_parser-1.1.5+spec-1.1.0/LICENSE-APACHE",
+        "licenses/rust/toml_parser-1.1.5+spec-1.1.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "toml_writer",
+      "version": "1.2.0+spec-1.1.0",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/toml_writer-1.2.0+spec-1.1.0/LICENSE-APACHE",
+        "licenses/rust/toml_writer-1.2.0+spec-1.1.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tower",
+      "version": "0.5.3",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/tower-0.5.3/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tower-http",
+      "version": "0.6.11",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/tower-http-0.6.11/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tower-layer",
+      "version": "0.3.3",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/tower-layer-0.3.3/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tower-service",
+      "version": "0.3.3",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/tower-service-0.3.3/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tracing",
+      "version": "0.1.44",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/tracing-0.1.44/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tracing-core",
+      "version": "0.1.36",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/tracing-core-0.1.36/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "tray-icon",
+      "version": "0.25.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/tray-icon-0.25.1/LICENSE-APACHE",
+        "licenses/rust/tray-icon-0.25.1/LICENSE-MIT",
+        "licenses/rust/tray-icon-0.25.1/LICENSE.spdx"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "try-lock",
+      "version": "0.2.5",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/try-lock-0.2.5/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "typeid",
+      "version": "1.0.3",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/typeid-1.0.3/LICENSE-APACHE",
+        "licenses/rust/typeid-1.0.3/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "typenum",
+      "version": "1.20.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/typenum-1.20.1/LICENSE",
+        "licenses/rust/typenum-1.20.1/LICENSE-APACHE",
+        "licenses/rust/typenum-1.20.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "unicode-ident",
+      "version": "1.0.27",
+      "declared_license": "(MIT OR Apache-2.0) AND Unicode-3.0",
+      "license_files": [
+        "licenses/rust/unicode-ident-1.0.27/LICENSE-APACHE",
+        "licenses/rust/unicode-ident-1.0.27/LICENSE-MIT",
+        "licenses/rust/unicode-ident-1.0.27/LICENSE-UNICODE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "unicode-segmentation",
+      "version": "1.13.3",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/unicode-segmentation-1.13.3/COPYRIGHT",
+        "licenses/rust/unicode-segmentation-1.13.3/LICENSE-APACHE",
+        "licenses/rust/unicode-segmentation-1.13.3/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "url",
+      "version": "2.5.8",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/url-2.5.8/LICENSE-APACHE",
+        "licenses/rust/url-2.5.8/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "urlpattern",
+      "version": "0.6.0",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/urlpattern-0.6.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "utf8_iter",
+      "version": "1.1.0",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/utf8_iter-1.1.0/COPYRIGHT",
+        "licenses/rust/utf8_iter-1.1.0/LICENSE-APACHE",
+        "licenses/rust/utf8_iter-1.1.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "utf_types",
+      "version": "1.0.0",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/utf_types-1.0.0/COPYRIGHT",
+        "licenses/rust/utf_types-1.0.0/LICENSE-APACHE",
+        "licenses/rust/utf_types-1.0.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "uuid",
+      "version": "1.29.1",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/uuid-1.29.1/LICENSE-APACHE",
+        "licenses/rust/uuid-1.29.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "vcpkg",
+      "version": "0.2.15",
+      "declared_license": "MIT/Apache-2.0",
+      "license_files": [
+        "licenses/rust/vcpkg-0.2.15/LICENSE-APACHE",
+        "licenses/rust/vcpkg-0.2.15/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "version_check",
+      "version": "0.9.5",
+      "declared_license": "MIT/Apache-2.0",
+      "license_files": [
+        "licenses/rust/version_check-0.9.5/LICENSE-APACHE",
+        "licenses/rust/version_check-0.9.5/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "vswhom",
+      "version": "0.1.0",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/vswhom-0.1.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "vswhom-sys",
+      "version": "0.1.3",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/vswhom-sys-0.1.3/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "walkdir",
+      "version": "2.5.0",
+      "declared_license": "Unlicense/MIT",
+      "license_files": [
+        "licenses/rust/walkdir-2.5.0/COPYING",
+        "licenses/rust/walkdir-2.5.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "want",
+      "version": "0.3.2",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/want-0.3.2/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "web-time",
+      "version": "1.1.0",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/web-time-1.1.0/LICENSE-APACHE",
+        "licenses/rust/web-time-1.1.0/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "web_atoms",
+      "version": "0.2.6",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/web_atoms-0.2.6/LICENSE-APACHE",
+        "licenses/rust/web_atoms-0.2.6/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "webview2-com",
+      "version": "0.39.1",
+      "declared_license": "MIT",
+      "license_files": []
+    },
+    {
+      "ecosystem": "rust",
+      "name": "webview2-com-macros",
+      "version": "0.8.1",
+      "declared_license": "MIT",
+      "license_files": []
+    },
+    {
+      "ecosystem": "rust",
+      "name": "webview2-com-sys",
+      "version": "0.39.1",
+      "declared_license": "MIT",
+      "license_files": []
+    },
+    {
+      "ecosystem": "rust",
+      "name": "winapi",
+      "version": "0.3.9",
+      "declared_license": "MIT/Apache-2.0",
+      "license_files": [
+        "licenses/rust/winapi-0.3.9/LICENSE-APACHE",
+        "licenses/rust/winapi-0.3.9/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "winapi-util",
+      "version": "0.1.11",
+      "declared_license": "Unlicense OR MIT",
+      "license_files": [
+        "licenses/rust/winapi-util-0.1.11/COPYING",
+        "licenses/rust/winapi-util-0.1.11/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "window-vibrancy",
+      "version": "0.8.1",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/window-vibrancy-0.8.1/LICENSE-APACHE",
+        "licenses/rust/window-vibrancy-0.8.1/LICENSE-MIT",
+        "licenses/rust/window-vibrancy-0.8.1/LICENSE.spdx"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "windows",
+      "version": "0.62.2",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/windows-0.62.2/license-apache-2.0",
+        "licenses/rust/windows-0.62.2/license-mit"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "windows-collections",
+      "version": "0.3.2",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/windows-collections-0.3.2/license-apache-2.0",
+        "licenses/rust/windows-collections-0.3.2/license-mit"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "windows-core",
+      "version": "0.62.2",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/windows-core-0.62.2/license-apache-2.0",
+        "licenses/rust/windows-core-0.62.2/license-mit"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "windows-future",
+      "version": "0.3.2",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/windows-future-0.3.2/license-apache-2.0",
+        "licenses/rust/windows-future-0.3.2/license-mit"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "windows-implement",
+      "version": "0.60.2",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/windows-implement-0.60.2/license-apache-2.0",
+        "licenses/rust/windows-implement-0.60.2/license-mit"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "windows-interface",
+      "version": "0.59.3",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/windows-interface-0.59.3/license-apache-2.0",
+        "licenses/rust/windows-interface-0.59.3/license-mit"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "windows-link",
+      "version": "0.2.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/windows-link-0.2.1/license-apache-2.0",
+        "licenses/rust/windows-link-0.2.1/license-mit"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "windows-numerics",
+      "version": "0.3.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/windows-numerics-0.3.1/license-apache-2.0",
+        "licenses/rust/windows-numerics-0.3.1/license-mit"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "windows-result",
+      "version": "0.4.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/windows-result-0.4.1/license-apache-2.0",
+        "licenses/rust/windows-result-0.4.1/license-mit"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "windows-strings",
+      "version": "0.5.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/windows-strings-0.5.1/license-apache-2.0",
+        "licenses/rust/windows-strings-0.5.1/license-mit"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "windows-sys",
+      "version": "0.61.2",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/windows-sys-0.61.2/license-apache-2.0",
+        "licenses/rust/windows-sys-0.61.2/license-mit"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "windows-threading",
+      "version": "0.2.1",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/windows-threading-0.2.1/license-apache-2.0",
+        "licenses/rust/windows-threading-0.2.1/license-mit"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "windows-version",
+      "version": "0.1.7",
+      "declared_license": "MIT OR Apache-2.0",
+      "license_files": [
+        "licenses/rust/windows-version-0.1.7/license-apache-2.0",
+        "licenses/rust/windows-version-0.1.7/license-mit"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "winnow",
+      "version": "1.0.5",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/winnow-1.0.5/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "winreg",
+      "version": "0.56.0",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/winreg-0.56.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "writeable",
+      "version": "0.6.4",
+      "declared_license": "Unicode-3.0",
+      "license_files": [
+        "licenses/rust/writeable-0.6.4/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "wry",
+      "version": "0.57.1",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/wry-0.57.1/LICENSE-APACHE",
+        "licenses/rust/wry-0.57.1/LICENSE-MIT",
+        "licenses/rust/wry-0.57.1/LICENSE.spdx"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "yoke",
+      "version": "0.8.4",
+      "declared_license": "Unicode-3.0",
+      "license_files": [
+        "licenses/rust/yoke-0.8.4/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "yoke-derive",
+      "version": "0.8.4",
+      "declared_license": "Unicode-3.0",
+      "license_files": [
+        "licenses/rust/yoke-derive-0.8.4/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "zerocopy",
+      "version": "0.8.63",
+      "declared_license": "BSD-2-Clause OR Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/zerocopy-0.8.63/LICENSE-APACHE",
+        "licenses/rust/zerocopy-0.8.63/LICENSE-BSD",
+        "licenses/rust/zerocopy-0.8.63/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "zerofrom",
+      "version": "0.1.8",
+      "declared_license": "Unicode-3.0",
+      "license_files": [
+        "licenses/rust/zerofrom-0.1.8/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "zerofrom-derive",
+      "version": "0.1.8",
+      "declared_license": "Unicode-3.0",
+      "license_files": [
+        "licenses/rust/zerofrom-derive-0.1.8/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "zeroize",
+      "version": "1.9.1",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/rust/zeroize-1.9.1/LICENSE-APACHE",
+        "licenses/rust/zeroize-1.9.1/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "zerotrie",
+      "version": "0.2.5",
+      "declared_license": "Unicode-3.0",
+      "license_files": [
+        "licenses/rust/zerotrie-0.2.5/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "zerovec",
+      "version": "0.11.9",
+      "declared_license": "Unicode-3.0",
+      "license_files": [
+        "licenses/rust/zerovec-0.11.9/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "zerovec-derive",
+      "version": "0.11.7",
+      "declared_license": "Unicode-3.0",
+      "license_files": [
+        "licenses/rust/zerovec-derive-0.11.7/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "zlib-rs",
+      "version": "0.6.8",
+      "declared_license": "Zlib",
+      "license_files": [
+        "licenses/rust/zlib-rs-0.6.8/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "rust",
+      "name": "zmij",
+      "version": "1.0.23",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/rust/zmij-1.0.23/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "csstype",
+      "version": "3.2.3",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/npm/csstype-3.2.3/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "vite",
+      "version": "8.3.6",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/npm/vite-8.3.6/LICENSE.md"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "detect-libc",
+      "version": "2.1.2",
+      "declared_license": "Apache-2.0",
+      "license_files": [
+        "licenses/npm/detect-libc-2.1.2/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "fdir",
+      "version": "6.5.0",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/npm/fdir-6.5.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "picomatch",
+      "version": "4.0.7",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/npm/picomatch-4.0.7/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "lightningcss-win32-x64-msvc",
+      "version": "1.33.0",
+      "declared_license": "MPL-2.0",
+      "license_files": [
+        "licenses/npm/lightningcss-win32-x64-msvc-1.33.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "lightningcss",
+      "version": "1.33.0",
+      "declared_license": "MPL-2.0",
+      "license_files": [
+        "licenses/npm/lightningcss-1.33.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "nanoid",
+      "version": "3.3.20",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/npm/nanoid-3.3.20/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "pdfjs-dist",
+      "version": "6.5.438",
+      "declared_license": "Apache-2.0",
+      "license_files": [
+        "licenses/npm/pdfjs-dist-6.5.438/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "picocolors",
+      "version": "1.1.1",
+      "declared_license": "ISC",
+      "license_files": [
+        "licenses/npm/picocolors-1.1.1/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "playwright-core",
+      "version": "1.56.1",
+      "declared_license": "Apache-2.0",
+      "license_files": [
+        "licenses/npm/playwright-core-1.56.1/LICENSE",
+        "licenses/npm/playwright-core-1.56.1/NOTICE"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "postcss",
+      "version": "8.5.32",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/npm/postcss-8.5.32/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "source-map-js",
+      "version": "1.2.2",
+      "declared_license": "BSD-3-Clause",
+      "license_files": [
+        "licenses/npm/source-map-js-1.2.2/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "prettier",
+      "version": "3.6.2",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/npm/prettier-3.6.2/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "react",
+      "version": "19.3.1",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/npm/react-19.3.1/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "react-dom",
+      "version": "19.3.1",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/npm/react-dom-19.3.1/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "scheduler",
+      "version": "0.28.0",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/npm/scheduler-0.28.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "rolldown",
+      "version": "1.2.16",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/npm/rolldown-1.2.16/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "tinyglobby",
+      "version": "0.2.17",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/npm/tinyglobby-0.2.17/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "typescript",
+      "version": "5.9.3",
+      "declared_license": "Apache-2.0",
+      "license_files": [
+        "licenses/npm/typescript-5.9.3/LICENSE.txt"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@napi-rs/canvas-win32-x64-msvc",
+      "version": "1.1.0",
+      "declared_license": "MIT",
+      "license_files": []
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@napi-rs/canvas",
+      "version": "1.1.0",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/npm/napi-rs_canvas-1.1.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@oxc-project/types",
+      "version": "0.156.0",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/npm/oxc-project_types-0.156.0/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@rolldown/binding-win32-x64-msvc",
+      "version": "1.2.16",
+      "declared_license": "MIT",
+      "license_files": []
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@rolldown/pluginutils",
+      "version": "1.0.1",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/npm/rolldown_pluginutils-1.0.1/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tauri-apps/api",
+      "version": "2.12.4",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/npm/tauri-apps_api-2.12.4/LICENSE-APACHE-2.0",
+        "licenses/npm/tauri-apps_api-2.12.4/LICENSE-MIT",
+        "licenses/npm/tauri-apps_api-2.12.4/LICENSE.spdx"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tauri-apps/cli-win32-x64-msvc",
+      "version": "2.12.4",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": []
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@tauri-apps/cli",
+      "version": "2.12.4",
+      "declared_license": "Apache-2.0 OR MIT",
+      "license_files": [
+        "licenses/npm/tauri-apps_cli-2.12.4/LICENSE-APACHE-2.0",
+        "licenses/npm/tauri-apps_cli-2.12.4/LICENSE-MIT"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@types/react",
+      "version": "19.2.7",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/npm/types_react-19.2.7/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@types/react-dom",
+      "version": "19.2.3",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/npm/types_react-dom-19.2.3/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@vitejs/plugin-react",
+      "version": "6.0.2",
+      "declared_license": "MIT",
+      "license_files": [
+        "licenses/npm/vitejs_plugin-react-6.0.2/LICENSE"
+      ]
+    },
+    {
+      "ecosystem": "python",
+      "name": "pyinstaller",
+      "version": "6.16.0",
+      "declared_license": "GPLv2-or-later with a special exception which allows to use PyInstaller to build and distribute non-free programs (including commercial ones)",
+      "license_files": [
+        "licenses/python/pyinstaller-6.16.0/COPYING.txt"
+      ]
+    },
+    {
+      "ecosystem": "python",
+      "name": "pymupdf",
+      "version": "1.28.0",
+      "declared_license": "Dual Licensed - GNU AFFERO GPL 3.0 or Artifex Commercial License",
+      "license_files": [
+        "licenses/python/pymupdf-1.28.0/COPYING"
+      ]
+    }
+  ]
+}

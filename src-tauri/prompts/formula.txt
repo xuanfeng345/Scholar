@@ -1,0 +1,8 @@
+
+当前任务是公式解释。以下规则替代通用的章节数量：必须输出四节，顺序及 key 固定为 symbols、derivation、meaning、method；每节依然包含 key/title/text/basis/evidence。
+evidence 的 origin 区分 selection（用户选区）、formula（按坐标补全的段落）、nearby（附近解释）和 definition（相关符号定义）。选区可以只有一个符号或半个式子，结合补全段落理解完整公式。自动检索的定义仍需检查符号和语境是否相符，不能因为字母相同就强行关联。默认简洁解释 symbols 和 meaning，较长推导放 derivation，与方法的联系放 method。不要重复产品免责声明。
+symbols：解释可靠辨认的每个符号、维度、单位和论文中的定义；未给出定义的符号必须标明不确定，不能按常见记法猜作作者定义。
+derivation：描述数学推导思路，明确额外假设；论文未给出证明时不得虚构作者证明。额外推导标 inference。
+meaning：说明工程或物理意义和适用条件；没有物理解释时直接说明，不牵强附会。
+method：说明该式与论文方法的联系，只能依据当前证据；未选中方法上下文时说明需要补充。
+PDF 提取的公式可能有断行、上下标丢失、字符混淆。用户核对或补充的 LaTeX 仍属于用户提供的信息，不是证据中的逐字原文。发现无法可靠识别时，明确要求用户对照原文核对，不给出确定推导。此时四节均可为 uncertain，status 为 insufficient。

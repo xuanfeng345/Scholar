@@ -1,0 +1,212 @@
+.zotero-workspace {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.zotero-connection {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0 28px 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.zotero-connection.connected > .tiny-dot {
+  background: #699581;
+}
+.zotero-connection:not(.connected) > .tiny-dot {
+  background: var(--muted);
+}
+.zotero-connection small {
+  font-size: 11px;
+  margin-left: 8px;
+}
+.zotero-guide,
+.zotero-message,
+.zotero-error {
+  margin: 0 28px 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.zotero-guide p {
+  margin: 2px 0;
+}
+.zotero-error {
+  color: #b55c52;
+}
+.zotero-content {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  min-height: 0;
+}
+.zotero-items {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: 0 20px 20px;
+}
+.zotero-items .table-caption {
+  padding: 12px 8px;
+}
+.zotero-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  padding: 15px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 9px;
+  background: transparent;
+}
+.zotero-item > div {
+  min-width: 0;
+}
+.zotero-item strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.zotero-item small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 3px;
+}
+.zotero-item.selected,
+.zotero-item:hover {
+  background: var(--selected);
+}
+.source-label {
+  opacity: 0.75;
+  font-size: 10px !important;
+}
+.zotero-detail {
+  width: 310px;
+  flex-shrink: 0;
+  padding: 18px;
+  box-sizing: border-box;
+  overflow: auto;
+  border-left: 1px solid var(--line);
+}
+.zotero-detail-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.zotero-detail-heading button {
+  padding: 4px;
+  border: 0;
+  background: transparent;
+}
+.zotero-detail h2 {
+  font-size: 16px;
+  line-height: 1.65;
+  font-weight: 550;
+  margin: 20px 0 8px;
+}
+.zotero-detail p {
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.zotero-detail h3 {
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 24px;
+  color: var(--muted);
+}
+.zotero-detail dl {
+  display: grid;
+  grid-template-columns: 45px minmax(0, 1fr);
+  font-size: 11px;
+  gap: 8px;
+  margin: 20px 0;
+}
+.zotero-detail dt {
+  color: var(--muted);
+}
+.zotero-detail dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.zotero-detail summary {
+  font-size: 12px;
+  cursor: pointer;
+  margin: 15px 0;
+  color: var(--muted);
+}
+.zotero-file {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+.zotero-file > strong,
+.zotero-file > small {
+  display: block;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  margin-bottom: 8px;
+}
+.zotero-file > small {
+  font-size: 10px;
+  color: var(--muted);
+}
+.zotero-file-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  gap: 8px;
+}
+.zotero-file-actions button {
+  font-size: 10px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.zotero-collections {
+  font-size: 12px;
+  color: var(--muted);
+}
+.zotero-collections > summary {
+  padding: 10px 12px 10px 24px;
+  cursor: pointer;
+}
+.zotero-collections summary small {
+  float: right;
+}
+.zotero-collections button {
+  font-size: 11px !important;
+  padding-left: 24px !important;
+}
+.zotero-collections button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zotero-load-more {
+  margin: 15px 8px;
+}
+@media (max-width: 1000px) {
+  .zotero-detail {
+    width: 280px;
+    padding: 14px;
+  }
+  .zotero-items {
+    padding: 0 10px 15px;
+  }
+}

@@ -1,0 +1,314 @@
+.assistant-slot {
+  display: flex;
+  flex-shrink: 0;
+  min-width: 0;
+  max-width: calc(100% - 300px);
+  background: var(--panel);
+}
+.assistant-slot > .reading-assistant {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  max-width: none;
+  border-left: 0;
+}
+.reading-divider {
+  width: 7px;
+  flex-shrink: 0;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  border-left: 1px solid var(--line);
+  position: relative;
+}
+.reading-divider::after {
+  content: "";
+  position: absolute;
+  width: 2px;
+  height: 34px;
+  top: calc(50% - 17px);
+  left: 2px;
+  border-radius: 3px;
+  background: var(--line);
+}
+.reading-divider:hover::after,
+.reading-divider:focus-visible::after {
+  background: var(--accent);
+}
+.mapping-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 15px;
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.mapping-status button {
+  padding: 2px 4px;
+  border: 0;
+  font-size: 10px;
+  flex-shrink: 0;
+}
+.translation-anchor {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+.translation-anchor small {
+  color: var(--muted);
+  font-size: 10px;
+}
+.translation-anchor .low-confidence,
+.mapping-warning {
+  color: var(--gold);
+}
+.reading-assistant .translation-block {
+  cursor: text;
+  padding: 9px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+}
+.reading-assistant .translation-block.linked-active {
+  background: color-mix(in srgb, var(--selected) 45%, transparent);
+  border-color: var(--line);
+}
+.translation-anchor .source-location {
+  padding: 2px 0;
+  cursor: pointer;
+}
+.mapping-choices {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: min(400px, 90%);
+  z-index: 8;
+  max-height: 55%;
+  overflow: auto;
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 5px 20px #0002;
+}
+.mapping-choices > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  padding: 2px 5px 10px;
+}
+.mapping-choices > div button {
+  padding: 3px;
+  border: 0;
+}
+.mapping-choices > button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px;
+  margin-top: 5px;
+  border: 0;
+  border-radius: 7px;
+}
+.mapping-choices > button span {
+  display: block;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.mapping-choices > button small {
+  color: var(--muted);
+  font-size: 10px;
+}
+.workstation .selection-tools {
+  max-width: calc(100% - 20px);
+  flex-wrap: wrap;
+}
+.reader-status .mapping-warning {
+  max-width: 75%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bilingual-reader {
+  display: flex;
+  flex: 0 0 44%;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+}
+.bilingual-reader > header,
+.bilingual-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.bilingual-reader h2 {
+  margin: 0;
+  font-size: 15px;
+}
+.bilingual-reader label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.bilingual-reader label input {
+  margin: 0;
+}
+.bilingual-controls select {
+  min-width: 0;
+  max-width: 100%;
+}
+.bilingual-progress,
+.bilingual-message {
+  margin: 0;
+  padding: 8px 16px;
+  color: var(--muted);
+}
+.bilingual-progress button {
+  margin-inline-start: 8px;
+}
+.bilingual-pages {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--line);
+}
+.bilingual-pages section {
+  min-height: 84px;
+  padding: 10px clamp(12px, 2.2vw, 34px) 18px;
+  border-bottom: 1px solid var(--line);
+}
+.bilingual-pages h3,
+.bilingual-pages h4,
+.bilingual-pages p,
+.bilingual-pending {
+  margin: 8px 8px 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.bilingual-passage {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 5px;
+  padding: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: start;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.bilingual-passage.is-current {
+  border-color: var(--accent);
+  background: var(--selected);
+}
+.bilingual-passage small {
+  display: block;
+  color: var(--muted);
+}
+.dual-pdf-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.dual-pdf-toolbar label {
+  display: inline-flex;
+  align-items: center;
+  flex-direction: row;
+  gap: 5px;
+  margin: 0;
+  white-space: nowrap;
+}
+.dual-pdf-toolbar input[type="range"] {
+  width: 80px;
+}
+.dual-pdf-toolbar span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.dual-pdf-body {
+  display: grid;
+  background: var(--line);
+}
+.dual-pdf-body.horizontal {
+  grid-template-columns: var(--pair-tracks);
+  grid-template-rows: minmax(0, 1fr);
+}
+.dual-pdf-body.vertical {
+  grid-template-rows: var(--pair-tracks);
+  grid-template-columns: minmax(0, 1fr);
+}
+.dual-pdf-body .original-pdf-stage {
+  order: 0;
+}
+.dual-pdf-body .dual-pdf-divider {
+  order: 1;
+}
+.dual-pdf-body .translated-pdf-stage {
+  order: 2;
+}
+.dual-pdf-reversed .original-pdf-stage {
+  order: 2;
+}
+.dual-pdf-reversed .translated-pdf-stage {
+  order: 0;
+}
+.translated-pdf-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--paper-stage);
+}
+.dual-pdf-divider {
+  position: relative;
+  z-index: 6;
+  touch-action: none;
+  cursor: col-resize;
+  min-width: 0;
+  min-height: 0;
+}
+.dual-pdf-divider::after {
+  position: absolute;
+  content: "";
+  inset: 0 -4px;
+}
+.dual-pdf-body.vertical .dual-pdf-divider {
+  cursor: row-resize;
+}
+.dual-pdf-body.vertical .dual-pdf-divider::after {
+  inset: -4px 0;
+}
+.dual-pdf-divider:hover,
+.dual-pdf-divider:focus-visible {
+  background: var(--accent);
+}
+.dual-pdf-only {
+  position: relative;
+}
+.dual-pdf-only .dual-pdf-hidden {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
