@@ -99,17 +99,21 @@ class LocalTranslator(BaseTranslator):
         indices = [i for i in range(0, len(parts), 2) if re.search(r"[A-Za-z]", parts[i])]
         if not indices:
             return text
-        payload = json.dumps({"texts": [parts[i].strip() for i in indices], "from": "en", "to": self.target, "html": False})
+        fragments = [parts[i].strip() for i in indices]
+        payload = json.dumps({"texts": fragments, "from": "en", "to": self.target, "html": False})
         request = Request(self.endpoint, payload.encode(), {"Content-Type": "application/json", "Authorization": f"Bearer {self.token}"})
         try:
             with build_opener(ProxyHandler({}), NoRedirect()).open(request, timeout=30) as response:
                 data = json.loads(response.read(2 * 1024 * 1024))
             translated = data.get("translatedText", data.get("results"))
-            if not isinstance(translated, list) or len(translated) != len(indices) or any(
-                not isinstance(value, str) or not value.strip() or re.search(r"</?b\d+>", value)
-                for value in translated
-            ):
+            if not isinstance(translated, list) or len(translated) != len(fragments):
                 raise ValueError("Invalid MTranServer translation response")
+            for original, value in zip(fragments, translated):
+                # A formula or style boundary can isolate the definite article.
+                # Chinese commonly omits it, so an empty translation is valid here.
+                omittable = self.target in ("zh-Hans", "zh-Hant") and original.casefold() == "the"
+                if not isinstance(value, str) or STYLE_TAGS.search(value) or (not value.strip() and not omittable):
+                    raise ValueError("Invalid MTranServer translation response")
         except Exception:
             self.failures += 1
             raise

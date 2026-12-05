@@ -459,6 +459,7 @@
   flex-shrink: 0;
 }
 .assistant-model-row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -474,20 +475,25 @@
   font-size: 11px;
 }
 .assistant-menu {
-  position: relative;
   flex-shrink: 0;
 }
 .assistant-menu-content {
   position: absolute;
-  right: 0;
-  bottom: 38px;
-  width: 250px;
+  left: 0;
+  bottom: calc(100% + 8px);
+  width: min(250px, 100%);
+  max-height: min(320px, 45dvh);
+  overflow: auto;
   z-index: 45;
   border: 1px solid var(--line);
   border-radius: 11px;
   box-shadow: 0 8px 30px #0002;
   background: var(--panel);
   padding: 6px;
+}
+.assistant-model-row > select + .assistant-menu .assistant-menu-content {
+  left: auto;
+  right: 0;
 }
 .assistant-menu-content > button {
   display: block;

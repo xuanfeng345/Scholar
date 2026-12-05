@@ -61,6 +61,7 @@ export function deepSeekToolProvider(provider: PublicProvider): boolean {
   }
 }
 export function modelDestination(provider: Provider): string {
+  if (isManagedTranslation(provider)) return "本机离线翻译";
   switch (provider.transport) {
     case "codex":
       return "本机已登录的 Codex";
