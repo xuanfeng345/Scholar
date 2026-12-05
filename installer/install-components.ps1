@@ -28,7 +28,7 @@ function Get-VerifiedPackage($component, [string]$stage) {
         Write-Host "正在下载 $($component.label)…"
         $file = Join-Path $stage $component.file
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-        Invoke-WebRequest -UseBasicParsing -Uri $component.url -OutFile $file -TimeoutSec 300 | Out-Null
+        Invoke-WebRequest -UseBasicParsing -Uri $component.url -OutFile $file -TimeoutSec 3600 | Out-Null
     } else {
         throw "缺少 $($component.file)。请将组件包与 ScholarSetup.exe 放在同一文件夹。"
     }
