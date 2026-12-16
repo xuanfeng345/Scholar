@@ -16,6 +16,33 @@ export interface EvidenceSource {
   confidence: string;
   excerpted: boolean;
 }
+// PDF.js records one rectangle per extracted line for regular prose. Narrow
+// a citation only when the quote has a single exact match ignoring whitespace.
+export function citedLines(
+  source: EvidenceSource,
+  quote: string,
+): EvidenceSource {
+  const lines = source.quote.split(/\r?\n/);
+  if (
+    source.confidence !== "high" ||
+    lines.length !== source.quads.length ||
+    lines.length < 2
+  )
+    return source;
+  const compact = (s: string) => s.replace(/\s/g, "");
+  const needle = compact(quote);
+  const text = compact(source.quote);
+  const start = text.indexOf(needle);
+  if (!needle || start < 0 || text.lastIndexOf(needle) !== start) return source;
+  let offset = 0;
+  const quads = source.quads.filter((_, index) => {
+    const before = offset;
+    offset += compact(lines[index]).length;
+    return offset > before && offset > start && before < start + needle.length;
+  });
+  return quads.length ? { ...source, quads, quote } : source;
+}
+
 export interface QuestionTarget {
   id: string;
   name: string;

@@ -3,6 +3,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 
 export function WindowChrome({ children }: { children?: ReactNode }) {
   const [maximized, setMaximized] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
   const [error, setError] = useState("");
   const win = getCurrentWindow();
   useEffect(() => {
@@ -15,12 +16,32 @@ export function WindowChrome({ children }: { children?: ReactNode }) {
           if (!disposed) setMaximized(value);
         })
         .catch((e) => setError(String(e)));
+    const toggle = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.repeat ||
+        event.key !== "F11" ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.metaKey
+      )
+        return;
+      event.preventDefault();
+      act(
+        win.isFullscreen().then(async (value) => {
+          await win.setFullscreen(!value);
+          setFullscreen(!value);
+        }),
+      );
+    };
+    window.addEventListener("keydown", toggle);
     update();
     void win.onResized(update).then((fn) => {
       if (disposed) fn();
       else stop = fn;
     });
     return () => {
+      window.removeEventListener("keydown", toggle);
       disposed = true;
       stop?.();
     };
@@ -46,12 +67,24 @@ export function WindowChrome({ children }: { children?: ReactNode }) {
             </svg>
           </button>
           <button
-            aria-label={maximized ? "还原窗口" : "最大化窗口"}
-            title={maximized ? "还原" : "最大化"}
-            onClick={() => act(win.toggleMaximize())}
+            aria-label={
+              fullscreen ? "退出全屏" : maximized ? "还原窗口" : "最大化窗口"
+            }
+            title={
+              fullscreen
+                ? "退出全屏 (F11)"
+                : maximized
+                  ? "还原 · F11 全屏"
+                  : "最大化 · F11 全屏"
+            }
+            onClick={() =>
+              fullscreen
+                ? act(win.setFullscreen(false).then(() => setFullscreen(false)))
+                : act(win.toggleMaximize())
+            }
           >
             <svg viewBox="0 0 16 16">
-              {maximized ? (
+              {maximized || fullscreen ? (
                 <path d="M5 5V3h8v8h-2M3 5h8v8H3z" />
               ) : (
                 <rect x="3.5" y="3.5" width="9" height="9" rx=".5" />

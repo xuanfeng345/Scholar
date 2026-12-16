@@ -27,11 +27,14 @@ Push-Location -LiteralPath $ScholarRoot
 try {
     $vs = Join-Path $ScholarRoot '.tools/BuildTools/Common7/Tools/Launch-VsDevShell.ps1'
     if (Test-Path -LiteralPath $vs) { & $vs -Arch amd64 -HostArch amd64 -SkipAutomaticLocation }
+    & "$PSScriptRoot/package-parser.ps1"
+    $runtime = Join-Path $work ("runtime-" + [Guid]::NewGuid().ToString("N"))
+    & "$PSScriptRoot/prepare-local-translation.ps1" -RuntimeDirectory $runtime
     npm run build
     if ($LASTEXITCODE) { throw 'Frontend build failed.' }
     cargo build --release --manifest-path src-tauri/Cargo.toml --locked --features custom-protocol
     if ($LASTEXITCODE) { throw 'Windows build failed.' }
-    & $python scripts/package-portable-translation.py --engine .build/mtranserver-5.4.6 `
+    & $python scripts/package-portable-translation.py --engine $runtime `
         --mpl .build/mozilla-translation-MPL-2.0.txt --output $work
     if ($LASTEXITCODE) { throw 'Portable packaging failed.' }
     & $python scripts/package-setup.py --portable "$work/Scholar-Windows-x64.zip" `

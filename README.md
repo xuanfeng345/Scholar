@@ -2,24 +2,21 @@
 
 Windows 本地科研论文阅读工作站，Tauri 2 + React + TypeScript + PDF.js + SQLite。
 
-当前为 **0.1.1 开发预览**。支持本地文献管理、模型辅助检索、离线翻译、双 PDF 对照、带引文的问答及研究档案草稿。完整验收见 [实施状态](STATUS.md)，开发顺序见 [路线图](ROADMAP.md)。
+当前源码为 **0.1.2-rc.1 候选版**。支持本地文献管理、联网模型辅助检索、离线翻译、双 PDF 对照、带引文的问答及研究档案草稿。见 [实施状态](STATUS.md)、[联网模型与离线语言包](docs/LOCAL_MODELS.md) 和 [路线图](ROADMAP.md)。
 
 ## 直接运行
 
 从 [GitHub Releases 下载 Windows x64 安装器](https://github.com/xuanfeng345/Scholar/releases/latest)。运行 `ScholarSetup.exe`，安装器会下载并校验程序、本机翻译和高级排版组件。已有开发预览版可以手动安装一次，并在 Scholar 里选择原来的文献库。后续更新可通过「设置 → 常规 → 软件更新」检查。
 
-开发环境的安装产物位于 `output/Scholar-Windows-Setup-Reader`。
-
-- `ScholarSetup-Offline.exe` 约 682 MB，内含程序、本机翻译和高级排版。
-- `ScholarSetup.exe` 约 273 KB。目前从同目录读取三个组件 ZIP，可在打包时配置公开 HTTPS 下载地址。
+候选版与 GitHub 上已发布的安装包可能不同。开发预览的 `ScholarSetup.exe` 需与同版组件 ZIP 放在一起，或在打包时配置公开 HTTPS 下载地址。`ScholarSetup-Offline.exe` 包含程序、轻量翻译运行时与排版组件。两种安装方式都按需另取翻译语言包，程序不会安装或启动本机聊天大模型。
 
 安装时可选程序目录，首次启动可选文献库目录，新安装默认使用程序目录内的 `Library`。安装和卸载说明见 [安装器与文献库](docs/WINDOWS_SETUP.md)。
 
-本机翻译便携包位于 `output/Scholar-Local-Translation-Windows-x64`。完整解压后打开 `Launch-Scholar.cmd`，文献库默认在解压目录的 `Library`。需要已有 Microsoft WebView2。
+便携包 `Scholar-Windows-x64.zip` 完整解压后打开 `Launch-Scholar.cmd`。文献库默认在解压目录的 `Library`，翻译语言包存入 `Models`。需要已有 Microsoft WebView2。
 
 ## 当前用法
 
-新版 Windows 安装器随附 BabelDOC、版面模型、字体和嵌入式 Python。打开论文后可直接使用「双 PDF → 高级排版」，由本机 MTranServer 翻译并生成独立译文 PDF。便携构建也可按说明单独安装组件。[Windows 安装](docs/WINDOWS_SETUP.md) · [双 PDF 使用](docs/DUAL_PDF_UPGRADE.md)
+Windows 安装器提供 BabelDOC、版面模型、字体和嵌入式 Python。准备好所需语言包后，打开论文选择「双 PDF → 高级排版」，由 MTranServer 离线翻译并生成独立译文 PDF。点选对应段落后使用「核对原文」对照数字。便携版可单独安装排版组件。[Windows 安装](docs/WINDOWS_SETUP.md) · [双 PDF 使用](docs/DUAL_PDF_UPGRADE.md)
 
 新文献库首次打开时会进入设置向导。可以预览主题、确认并复制文献库路径、检测 Zotero、配置用于发现论文的模型，以及试用双 PDF 联动。可以随时跳过，之后从「设置 → 常规 → 重新打开首次设置」查看。
 
@@ -110,7 +107,7 @@ AGPL-3.0-only，见 LICENSE。尚未公开发布到 GitHub。
 
 ### Codex 订阅接入
 
-首次选择「Codex 订阅」后点击「检测本机登录」，检测通过再保存配置。模型默认为 `gpt-6-luna`，可以选择其他模型并测试其实际可用性。若未登录，先在 Codex 应用登录，或终端运行 `codex login`。高级设置可以指定原生 codex.exe 路径。当前没有 Fast 选项，不捆绑 Codex 安装包，也不自动购买额度。
+首次选择「Codex 订阅」后点击「检测本机登录」和「获取模型列表」，从当前账号可见的型号中选择，保存并测试。若未登录，先在 Codex 应用登录，或在终端运行 `codex login`。高级设置可指定原生 codex.exe 路径。软件不捆绑 Codex 安装包，也不自动购买额度。
 
 Scholar 调用本机 CLI 的非交互模式，使用独立空工作目录、临时会话、只读沙箱，并禁用 shell、MCP、插件、钩子和多代理能力；只把任务指令与用户选段送给模型。取消会结束该专用子进程，不影响桌面上其他 Codex 会话。服务端可能继续计费，应用不会承诺取消计费。参考 [官方非交互模式](https://learn.chatgpt.com/docs/non-interactive-mode)。
 

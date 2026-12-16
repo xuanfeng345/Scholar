@@ -7,7 +7,9 @@ mod credentials;
 mod deepseek_tools;
 mod discovery;
 mod documents;
+mod import_metadata;
 mod library_location;
+mod local_models;
 mod model_plugins;
 mod mtran_runtime;
 mod pdf_artifact;
@@ -287,6 +289,7 @@ fn purge_papers(state: State<AppState>, ids: Vec<String>) -> Result<trash::Purge
 }
 fn import_paths(root: PathBuf, app: tauri::AppHandle, paths: Vec<PathBuf>) -> Result<Value> {
     let mut imported = vec![];
+    let mut pending = vec![];
     let mut failures = vec![];
     for path in paths {
         let id = uuid::Uuid::new_v4().to_string();
@@ -295,7 +298,7 @@ fn import_paths(root: PathBuf, app: tauri::AppHandle, paths: Vec<PathBuf>) -> Re
             .unwrap_or_default()
             .to_string_lossy()
             .into_owned();
-        match store::import_file(&root, &path, |done, total| {
+        match store::import_with_metadata(&root, &path, |done, total| {
             progress(
                 &app,
                 &id,
@@ -306,7 +309,8 @@ fn import_paths(root: PathBuf, app: tauri::AppHandle, paths: Vec<PathBuf>) -> Re
                 None,
             )
         }) {
-            Ok(paper) => {
+            Ok((paper, work)) => {
+                pending.extend(work);
                 imported.push(paper);
                 progress(&app, &id, &name, 1, Some(1), "succeeded", None);
             }
@@ -317,6 +321,17 @@ fn import_paths(root: PathBuf, app: tauri::AppHandle, paths: Vec<PathBuf>) -> Re
         }
     }
     let _ = app.emit("scholar:library-changed", ());
+    if !pending.is_empty() {
+        // Run serially after returning the import result. A slow optional
+        // parser must never block the library or a second file in the batch.
+        tauri::async_runtime::spawn_blocking(move || {
+            for item in pending {
+                if matches!(item.run(&root), Ok(true)) {
+                    let _ = app.emit("scholar:metadata", item.id);
+                }
+            }
+        });
+    }
     Ok(json!({"imported":imported,"failures":failures}))
 }
 #[tauri::command]
@@ -868,6 +883,12 @@ fn main() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(move |app| {
             let app_data = app.path().app_local_data_dir()?;
+            local_models::init(
+                portable_root
+                    .as_ref()
+                    .map(|root| root.with_file_name("Models"))
+                    .unwrap_or_else(|| app_data.join("Models")),
+            );
             let dev_root = if cfg!(debug_assertions) && portable_root.is_none() {
                 std::env::var_os("SCHOLAR_LIBRARY_DIR").map(PathBuf::from)
             } else {
@@ -960,8 +981,13 @@ fn main() {
             zotero::zotero_unlink,
             zotero::zotero_create_copy,
             zotero::zotero_open_original,
+            local_models::local_models,
+            local_models::install::install_local_model,
+            local_models::install::remove_local_model,
+            ai::ai_list_models,
             ai::ai_providers,
             ai::ai_codex_status,
+            codex::ai_codex_models,
             model_plugins::ai_browser_login,
             model_plugins::ai_plugin_status,
             ai::ai_test_provider,

@@ -2,6 +2,7 @@ import { isFastTranslation } from "../ai";
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { PublicProvider, AiSource } from "../ai";
+import { citedLines } from "../questions";
 import type {
   EvidenceSource,
   QuestionDraft,
@@ -9,7 +10,7 @@ import type {
   QuestionThread,
   QuestionTurn,
 } from "../questions";
-import { preferredProvider, rememberProvider } from "../readingPreferences";
+import { suggestedModel, rememberProvider } from "../readingPreferences";
 import { Icon } from "./Icon";
 import { TaskFeedback } from "./TaskFeedback";
 
@@ -50,7 +51,7 @@ export function QuestionPanel({
     }
   });
   const [providers, setProviders] = useState<PublicProvider[]>([]),
-    [providerId, setProviderId] = useState(() => preferredProvider("question"));
+    [providerId, setProviderId] = useState("");
   const [threads, setThreads] = useState<QuestionThread[]>([]),
     [threadId, setThreadId] = useState<string | null>(null);
   const [scope, setScope] = useState<"paper" | "selection">(
@@ -111,11 +112,7 @@ export function QuestionPanel({
           if (mounted.current) {
             const data = configured.filter((item) => !isFastTranslation(item));
             setProviders(data);
-            setProviderId((current) =>
-              data.some((provider) => provider.id === current)
-                ? current
-                : (data[0]?.id ?? ""),
-            );
+            setProviderId(suggestedModel(data, "question"));
           }
         })
         .catch((error) => {
@@ -264,7 +261,7 @@ export function QuestionPanel({
     setBusy(true);
     setError("");
     setStatus(`${preview.target.name} 正在回答…`);
-    rememberProvider(preview.target.id);
+    rememberProvider(preview.target.id, "question");
     try {
       const result = await invoke<QuestionTurn>("qa_send", {
         request: {
@@ -504,9 +501,11 @@ export function QuestionPanel({
                       {section.evidence.length > 0 && (
                         <div className="answer-citations">
                           {section.evidence.map((evidence, index) => {
-                            const source = turn.sources.find(
-                              (source) => source.id === evidence.block_id,
+                            const match = turn.sources.find(
+                              (item) => item.id === evidence.block_id,
                             );
+                            const source =
+                              match && citedLines(match, evidence.quote);
                             return (
                               source && (
                                 <details key={index}>
@@ -635,18 +634,32 @@ export function QuestionPanel({
         {busy && (
           <div className="question-waiting" role="status">
             <span className="loading-dot" />
-            正在回答…
+            {provider?.name ?? "联网模型"} 正在回答…
           </div>
         )}
         {preview && !busy && (
           <section className="question-preview" aria-label="问答发送预览">
-            <h3>
-              {preview.kind === "formula"
-                ? "解释公式"
-                : sourceIds.length
-                  ? "问答预览"
-                  : "仅发送问题与论文信息"}
-            </h3>
+            <div className="question-preview-header">
+              <h3>
+                {preview.kind === "formula"
+                  ? "解释公式"
+                  : sourceIds.length
+                    ? "问答预览"
+                    : "仅发送问题与论文信息"}
+              </h3>
+              {preview.sources.length > 1 &&
+                sourceIds.length < preview.sources.length && (
+                  <button
+                    type="button"
+                    className="source-pick-all"
+                    onClick={() =>
+                      setSourceIds(preview.sources.map((s) => s.id))
+                    }
+                  >
+                    全选原文
+                  </button>
+                )}
+            </div>
             <p>
               提交给 <strong>{preview.target.name}</strong> ·{" "}
               {preview.target.model}
@@ -655,7 +668,12 @@ export function QuestionPanel({
               <p>回答可包含模型知识，论文引文会单独标注。</p>
             )}
             <details className="related-sources">
-              <summary>相关原文 · {sourceIds.length} 段</summary>
+              <summary>
+                <span>
+                  已选原文 {sourceIds.length} / {preview.sources.length} 段
+                </span>
+                <span className="source-summary-action">查看与调整</span>
+              </summary>
               {preview.sources.map((source, index) => (
                 <details key={source.id} className="question-preview-source">
                   <summary>
@@ -685,7 +703,24 @@ export function QuestionPanel({
                                 ? "符号定义"
                                 : `片段 ${index + 1}`}
                     </label>
-                    <span>查看原文</span>
+                    {preview.sources.length > 1 && (
+                      <button
+                        type="button"
+                        className="source-pick-only"
+                        aria-label={`只选第 ${source.page + 1} 页片段 ${index + 1}`}
+                        disabled={
+                          sourceIds.length === 1 && sourceIds[0] === source.id
+                        }
+                        onClick={(event) => {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          setSourceIds([source.id]);
+                        }}
+                      >
+                        只选此段
+                      </button>
+                    )}
+                    <span>原文</span>
                   </summary>
                   <p>{source.quote}</p>
                   <button
@@ -720,11 +755,13 @@ export function QuestionPanel({
           </section>
         )}
         {error && !errorInHistory && <TaskFeedback error={error} />}
-        {status && !["已载入历史结果。", "已保存。"].includes(status) && (
-          <p className="ai-status" role="status">
-            {status}
-          </p>
-        )}
+        {!busy &&
+          status &&
+          !["已载入历史结果。", "已保存。"].includes(status) && (
+            <p className="ai-status" role="status">
+              {status}
+            </p>
+          )}
       </div>
       <footer className="assistant-footer question-composer">
         <div className="question-task">
@@ -839,7 +876,11 @@ export function QuestionPanel({
                 }
                 onClick={() => void send()}
               >
-                {preview.kind === "formula" ? "发送并解释" : "发送"}
+                {preview.kind === "formula"
+                  ? "发送并解释"
+                  : sourceIds.length
+                    ? `发送 · ${sourceIds.length} 段`
+                    : "发送"}
               </button>
             </>
           ) : (
@@ -868,13 +909,17 @@ export function QuestionPanel({
             onChange={(event) => {
               invalidate();
               setProviderId(event.target.value);
-              rememberProvider(event.target.value);
+              rememberProvider(event.target.value, "question");
             }}
           >
-            {!providers.length && <option value="">尚未配置模型</option>}
+            {!providerId && (
+              <option value="" disabled>
+                {providers.length ? "选择联网模型" : "尚未配置模型"}
+              </option>
+            )}
             {providers.map((provider) => (
               <option value={provider.id} key={provider.id}>
-                {provider.name}
+                {provider.name} · {provider.model}
               </option>
             ))}
           </select>

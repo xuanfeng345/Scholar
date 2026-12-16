@@ -1,5 +1,6 @@
 use crate::{
     credentials,
+    local_models::{self, DEFAULT},
     store::{self, db, err, Result},
     AppState,
 };
@@ -290,9 +291,9 @@ fn managed_translation(provider: &Provider) -> bool {
 fn local_translation() -> Provider {
     Provider {
         id: crate::mtran_runtime::PROVIDER_ID.into(),
-        name: "本机快速翻译".into(),
+        name: "离线速译 · 英译简中".into(),
         endpoint: crate::mtran_runtime::MANAGED_ENDPOINT.into(),
-        model: "en→zh-Hans".into(),
+        model: DEFAULT.id().into(),
         transport: "mtranserver".into(),
         json_mode: false,
         temperature: None,
@@ -306,7 +307,7 @@ fn providers(root: &Path) -> Result<Vec<Provider>> {
     entries.retain(|provider| {
         !fast_provider(provider) && provider.id != crate::mtran_runtime::PROVIDER_ID
     });
-    if crate::mtran_runtime::available() {
+    if DEFAULT.available(root) {
         entries.insert(0, local_translation());
     }
     Ok(entries)
@@ -322,12 +323,11 @@ pub fn route_fingerprint(provider: &Provider) -> Result<String> {
 }
 fn matching_secret(root: &Path, expected: &Provider) -> Result<Option<String>> {
     if expected.id == crate::mtran_runtime::PROVIDER_ID {
-        if crate::mtran_runtime::available()
-            && route_fingerprint(&local_translation())? == route_fingerprint(expected)?
-        {
+        let current = provider_for(root, &expected.id)?;
+        if route_fingerprint(&current)? == route_fingerprint(expected)? {
             return Ok(None);
         }
-        return Err("本机翻译组件不可用或配置已变化".into());
+        return Err("翻译语言包已变化，请重新选择".into());
     }
     // Read route and credential from the same SQLite snapshot. An address edit
     // must never pair a new key with a previously read target address.
@@ -808,11 +808,12 @@ impl ChatCompletionsAdapter {
         messages: Vec<Value>,
     ) -> Result<String> {
         let (url, _) = endpoint(&provider.endpoint)?;
+        let timeout = 120;
         let client = reqwest::Client::builder()
             .redirect(reqwest::redirect::Policy::none())
             .no_proxy()
             .connect_timeout(Duration::from_secs(15))
-            .timeout(Duration::from_secs(120))
+            .timeout(Duration::from_secs(timeout))
             .build()
             .map_err(|_| "无法初始化 HTTPS 客户端")?;
         let report = messages
@@ -842,7 +843,7 @@ impl ChatCompletionsAdapter {
         }
         let map_error = |e: reqwest::Error| {
             if e.is_timeout() {
-                "模型请求超时（120 秒）；可重试".to_string()
+                format!("模型请求超时（{timeout} 秒），请重试")
             } else {
                 "无法连接模型服务，请检查地址、证书或网络；请求未自动重试".to_string()
             }
@@ -1264,40 +1265,43 @@ async fn fast_translation(
     cancel: &CancellationToken,
 ) -> Result<String> {
     let texts = blocks.iter().map(|block| &block.quote).collect::<Vec<_>>();
-    let body = json!({"texts": texts, "from": "en", "to": "zh-Hans", "html": false});
-    let client = reqwest::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .no_proxy()
-        .timeout(std::time::Duration::from_secs(90))
-        .build()
-        .map_err(err)?;
     let translate = async {
         matching_secret(root, provider)?;
-        let (url, token) = crate::mtran_runtime::start(&client).await?;
-        let request = client.post(url).bearer_auth(token).json(&body);
-        let mut response = request
-            .send()
-            .await
-            .map_err(|_| "无法连接快速翻译服务，请确认服务已启动")?;
-        if !response.status().is_success() {
-            return Err(format!("快速翻译服务返回 HTTP {}", response.status()));
-        }
-        let mut bytes = Vec::new();
-        while let Some(chunk) = response.chunk().await.map_err(|_| "无法读取快速翻译响应")?
-        {
-            if bytes.len() + chunk.len() > MAX_BODY {
-                return Err("快速翻译响应超过大小限制".into());
+        let lease = local_models::acquire(DEFAULT, root).await?;
+        let (url, token) = &lease.endpoint;
+        let translated = {
+            let body = json!({"texts": texts, "from": "en", "to": "zh-Hans", "html": false});
+            let client = reqwest::Client::builder()
+                .no_proxy()
+                .redirect(reqwest::redirect::Policy::none())
+                .timeout(Duration::from_secs(90))
+                .build()
+                .map_err(err)?;
+            let request = client.post(url.clone()).bearer_auth(token).json(&body);
+            let mut response = request
+                .send()
+                .await
+                .map_err(|_| "无法连接快速翻译服务，请确认服务已启动")?;
+            if !response.status().is_success() {
+                return Err(format!("快速翻译服务返回 HTTP {}", response.status()));
             }
-            bytes.extend_from_slice(&chunk);
-        }
-        #[derive(Deserialize)]
-        struct Response {
-            #[serde(rename = "translatedText", alias = "results")]
-            translated_text: Vec<String>,
-        }
-        let translated = serde_json::from_slice::<Response>(&bytes)
-            .map_err(|_| "快速翻译服务未返回有效批量响应")?
-            .translated_text;
+            let mut bytes = Vec::new();
+            while let Some(chunk) = response.chunk().await.map_err(|_| "无法读取快速翻译响应")?
+            {
+                if bytes.len() + chunk.len() > MAX_BODY {
+                    return Err("快速翻译响应超过大小限制".into());
+                }
+                bytes.extend_from_slice(&chunk);
+            }
+            #[derive(Deserialize)]
+            struct Response {
+                #[serde(rename = "translatedText", alias = "results")]
+                translated_text: Vec<String>,
+            }
+            serde_json::from_slice::<Response>(&bytes)
+                .map_err(|_| "快速翻译服务未返回有效批量响应")?
+                .translated_text
+        };
         if translated.len() != blocks.len() {
             return Err("快速翻译服务返回的段落数不符，这批可重试".into());
         }
@@ -1554,8 +1558,105 @@ pub async fn ai_codex_status(
         .await
         .map_err(err)?
 }
+fn listing_endpoint(address: &str) -> Result<reqwest::Url> {
+    let (mut url, _) = endpoint(address)?;
+    let base = url
+        .path()
+        .trim_end_matches('/')
+        .strip_suffix("/chat/completions")
+        .ok_or("请填写兼容 Chat Completions 的接口地址")?;
+    let route = format!("{base}/models");
+    url.set_path(&route);
+    Ok(url)
+}
+
 #[tauri::command]
-pub async fn ai_test_provider(state: State<'_, AppState>, provider_id: String) -> Result<String> {
+pub async fn ai_list_models(
+    state: State<'_, AppState>,
+    address: String,
+    provider_id: Option<String>,
+    api_key: Option<String>,
+) -> Result<Vec<String>> {
+    let url = listing_endpoint(&address)?;
+    let secret = if let Some(key) = api_key.filter(|k| !k.trim().is_empty()) {
+        if key.len() > 8192 || key.contains(['\r', '\n']) {
+            return Err("API 密钥格式无效".into());
+        }
+        Some(key.trim().to_string())
+    } else if let Some(id) = provider_id.filter(|id| !id.is_empty()) {
+        let saved = provider_for(&state.root, &id)?;
+        // A draft address can never be paired with a different saved credential.
+        if saved.transport != "chat_completions"
+            || endpoint(&saved.endpoint)?.0 != endpoint(&address)?.0
+        {
+            return Err("地址已更改，请重新输入密钥或手动填写模型".into());
+        }
+        matching_secret(&state.root, &saved)?
+    } else {
+        None
+    };
+    let mut request = reqwest::Client::builder()
+        .no_proxy()
+        .redirect(reqwest::redirect::Policy::none())
+        .timeout(Duration::from_secs(18))
+        .build()
+        .map_err(|_| "无法初始化模型服务")?
+        .get(url);
+    if let Some(token) = secret.as_deref() {
+        request = request.bearer_auth(token);
+    }
+    let mut response = request
+        .send()
+        .await
+        .map_err(|_| "暂时连不上服务，可手动填写模型标识")?;
+    if !response.status().is_success() {
+        return Err(match response.status().as_u16() {
+            401 | 403 => "服务拒绝访问，请检查密钥和权限",
+            429 => "请求过于频繁，请稍后再试",
+            _ => "服务未提供模型列表，可手动填写模型标识",
+        }
+        .into());
+    }
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response.chunk().await.map_err(|_| "读取模型列表失败")? {
+        if bytes.len() + chunk.len() > MAX_BODY * 4 {
+            return Err("模型列表过大，请手动填写".into());
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    let data: Value =
+        serde_json::from_slice(&bytes).map_err(|_| "未返回有效模型列表，请手动填写")?;
+    let mut ids = data["data"]
+        .as_array()
+        .ok_or("服务未提供兼容的模型列表，可手动填写")?
+        .iter()
+        .filter_map(|m| m["id"].as_str())
+        .map(str::trim)
+        .filter(|s| {
+            !s.is_empty()
+                && s.chars().count() <= 180
+                && !s.chars().any(char::is_control)
+                && !secret
+                    .as_ref()
+                    .is_some_and(|key| key.len() >= 8 && s.contains(key.as_str()))
+        })
+        .take(2000)
+        .map(str::to_string)
+        .collect::<Vec<_>>();
+    ids.sort_unstable();
+    ids.dedup();
+    if ids.is_empty() {
+        return Err("当前账号没有可列出的模型，可手动填写".into());
+    }
+    Ok(ids)
+}
+
+#[tauri::command]
+pub async fn ai_test_provider(
+    state: State<'_, AppState>,
+    provider_id: String,
+    job: Option<String>,
+) -> Result<String> {
     let provider = providers(&state.root)?
         .into_iter()
         .find(|p| p.id == provider_id)
@@ -1566,19 +1667,30 @@ pub async fn ai_test_provider(state: State<'_, AppState>, provider_id: String) -
         quads: vec![[0., 0., 1., 1.]],
         quote: "Hello.".into(),
     };
-    let cancel = CancellationToken::new();
-    let raw = if fast_provider(&provider) {
-        fast_translation(&state.root, &provider, &[input.clone()], &cancel).await?
+    let cancel = if let Some(id) = &job {
+        state.ai.start(id, "", Some("model-probe"))?
     } else {
-        complete(
-            &state.root,
-            &provider,
-            true,
-            messages("translate", &[input.clone()]),
-            cancel,
-        )
-        .await?
+        CancellationToken::new()
     };
-    validate("translate", &[input], &raw)?;
-    Ok("连接成功：已完成短文本请求和结果格式检查；未发送论文。".into())
+    let result = async {
+        let raw = if fast_provider(&provider) {
+            fast_translation(&state.root, &provider, &[input.clone()], &cancel).await?
+        } else {
+            complete(
+                &state.root,
+                &provider,
+                true,
+                messages("translate", &[input.clone()]),
+                cancel,
+            )
+            .await?
+        };
+        validate("translate", &[input], &raw)?;
+        Ok("连接成功：已完成短文本请求和结果格式检查；未发送论文。".into())
+    }
+    .await;
+    if let Some(id) = &job {
+        state.ai.finish(id)?;
+    }
+    result
 }

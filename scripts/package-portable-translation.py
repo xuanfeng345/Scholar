@@ -21,7 +21,9 @@ def windows_engine_file(relative):
     path = relative.as_posix()
     if path.startswith("onnxruntime-node/bin/napi-v6/"):
         return path.startswith("onnxruntime-node/bin/napi-v6/win32/x64/")
-    return not path.startswith("mtranserver/dist/ort/darwin/") and relative.suffix != ".cmd"
+    if path.startswith("mtranserver/dist/onnx-async-") and path.endswith(".node"):
+        return path.endswith("-win32-x64.node")
+    return not path.startswith("mtranserver/dist/ort/darwin/") and relative.suffix not in (".cmd", ".map")
 
 
 def source_archive(destination):
@@ -49,6 +51,10 @@ def source_archive(destination):
             archive.write(layout_notes, "docs/PDF_LAYOUT_REVIEW.md")
         archive.write(ROOT / "docs/DUAL_PDF_UPGRADE.md", "docs/DUAL_PDF_UPGRADE.md")
         archive.write(ROOT / "docs/MODEL_PLUGINS.md", "docs/MODEL_PLUGINS.md")
+        archive.write(ROOT / "docs/LOCAL_MODELS.md", "docs/LOCAL_MODELS.md")
+        for name in ("WINDOWS_SETUP.md", "WINDOWS_UPDATES.md", "ZOTERO_INTEGRATION.md",
+                     "BILINGUAL_LINKS.md", "PAPER_ASSISTANT.md"):
+            archive.write(ROOT / "docs" / name, f"docs/{name}")
 
 
 PORTABLE_README = """Scholar Windows x64 便携预览
@@ -58,30 +64,28 @@ PORTABLE_README = """Scholar Windows x64 便携预览
 模型连接可跳过。按需连接自己的模型，用于辅助论文检索和问答。
 本包附有对应源码 Scholar-source.zip。
 
-本机英译简中随包提供。首次翻译时 Scholar 自动启动翻译引擎。
-可直接使用选段翻译、「双语对照 → 翻译全文」和「双 PDF → 翻译并生成 PDF」。
-高级版面翻译需另外安装 BabelDOC，使用附带的 prepare-advanced-pdf.ps1。
+在「设置 → 离线翻译」中按需下载或导入语言包。旧版已有的英译简中包可以继续使用。
+语言包单独存放在 Models 目录。更新便携版时请同时保留 Library、Models 和手动选择的文献库。
+双 PDF 的高级排版需要另装 BabelDOC，见 prepare-advanced-pdf.ps1。
 """
 MODEL_NOTICE = """Scholar offline translation component
 
-MTranServer 5.4.6 (Apache-2.0): https://github.com/xxnuo/MTranServer
-Official package and published source: https://www.npmjs.com/package/mtranserver/v/5.4.6
+MTranServer 5.7.1 (Apache-2.0) https://github.com/xxnuo/MTranServer
+Official package https://www.npmjs.com/package/mtranserver/v/5.7.1
 Node.js license: see NODE-LICENSE.txt in this directory. Release source: https://nodejs.org/en/download/archive/v22.19.0
 Dependency licenses are retained in node_modules.
 
-The English-to-Simplified-Chinese Mozilla Firefox Translations model files are under MPL-2.0.
-License and original model source distribution: https://github.com/mozilla/translations#models
-Weight license clarification: https://github.com/mozilla/translations/issues/1434
-The original Mozilla Remote Settings collection and artifact revisions are identified
-in models/en_zh-Hans/manifest.json and config/records.json. Baseline ONNX is prepared
-from those source assets by MTranServer 5.4.6. The corresponding prepared sources and
-reproduction procedure are available through the upstream links and the bundled
-Scholar-source.zip (scripts/prepare-local-translation.ps1).
+No translation or chat weights are distributed in this runtime.
+Mozilla Firefox Translations metadata (MPL-2.0) in config/records.json
+See docs/LOCAL_MODELS.md in Scholar-source.zip for model origins, terms and installation.
 """
 
 
-def package(destination, source, engine, mpl, pi_runtime):
-    parser = ROOT / ".build/parser/scholar-parser"
+def package(destination, source, engine, mpl, pi_runtime, parser):
+    if not (parser / "scholar-parser.exe").is_file():
+        raise ValueError("Build the Windows PDF parser before packaging Scholar")
+    if json.loads((engine / "node_modules/mtranserver/package.json").read_text(encoding="utf-8"))["version"] != "5.7.1":
+        raise ValueError("Use the pinned translation engine")
     if not (pi_runtime / "worker.mjs").is_file() or not (pi_runtime / "PI-LICENSE.txt").is_file():
         raise ValueError("Build the Pi runtime before packaging Scholar")
     with ZipFile(destination, "w", ZIP_DEFLATED, compresslevel=3) as archive:
@@ -99,8 +103,6 @@ def package(destination, source, engine, mpl, pi_runtime):
             archive.write(engine / name, f"translation-engine/{name}")
         add_tree(archive, engine / "node_modules", "translation-engine/node_modules",
                  lambda path: not windows_engine_file(path))
-        add_tree(archive, engine / "models/en_zh-Hans", "translation-engine/models/en_zh-Hans",
-                 lambda path: path.name.startswith("native-ssru-"))
         archive.writestr("translation-engine/THIRD_PARTY_NOTICES.txt", MODEL_NOTICE)
         archive.write(mpl, "translation-engine/MOZILLA-MPL-2.0.txt")
 
@@ -110,13 +112,14 @@ def main():
     arguments.add_argument("--engine", type=Path, required=True)
     arguments.add_argument("--mpl", type=Path, required=True)
     arguments.add_argument("--pi-runtime", type=Path, default=ROOT / ".build/pi-engine")
+    arguments.add_argument("--parser", type=Path, default=ROOT / ".build/parser/scholar-parser")
     arguments.add_argument("--output", type=Path, required=True)
     options = arguments.parse_args()
     options.output.mkdir(parents=True, exist_ok=True)
     source = options.output / "Scholar-source.zip"
     source_archive(source)
     portable = options.output / "Scholar-Windows-x64.zip"
-    package(portable, source, options.engine, options.mpl, options.pi_runtime)
+    package(portable, source, options.engine, options.mpl, options.pi_runtime, options.parser)
     results = {}
     for artifact in (portable, source):
         with artifact.open("rb") as stream:

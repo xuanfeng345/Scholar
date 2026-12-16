@@ -7,6 +7,7 @@ import { WindowChrome } from "./components/WindowChrome";
 import { StartupScreen } from "./components/StartupScreen";
 import { DeleteDialog } from "./components/DeleteDialog";
 import { ModelSettings } from "./components/ModelSettings";
+import { LocalModels } from "./components/LocalModels";
 import { FirstRun } from "./components/FirstRun";
 import { PaperDiscovery } from "./components/PaperDiscovery";
 import { UpdateSettings, useAppUpdates } from "./components/AppUpdates";
@@ -63,7 +64,7 @@ export function App() {
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const [settingsTab, setSettingsTab] = useState<
-    "models" | "general" | "plugins"
+    "models" | "general" | "plugins" | "local"
   >("models");
   const [aiDirty, setAiDirty] = useState(false);
   const [discoveryOpen, setDiscoveryOpen] = useState(false);
@@ -101,18 +102,26 @@ export function App() {
       alive = false;
     };
   }, [boot, fatal, setupOpen]);
+  useEffect(() => {
+    if (!message) return;
+    const timer = window.setTimeout(() => setMessage(""), 5000);
+    return () => window.clearTimeout(timer);
+  }, [message]);
   const [readingPage, setReadingPage] = useState(0);
   const reading = useRef<{ id: string; data: Reading } | null>(null);
   const closing = useRef(false);
   const current = useRef({ dirty: dirty || aiDirty, editing });
   current.current = { dirty: dirty || aiDirty, editing };
+  const detailOpen = useRef(showDetails);
+  detailOpen.current = showDetails;
   const queryVersion = useRef(0);
   const bootAttempt = useRef(0);
   const fail = (e: unknown) => setError(String(e));
   const refresh = async () => {
     const data = await invoke<Paper[]>("list_papers");
     setPapers(data);
-    setSelected((p) => data.find((x) => x.id === p?.id) ?? null);
+    if (!detailOpen.current)
+      setSelected((p) => data.find((x) => x.id === p?.id) ?? null);
   };
   const start = async () => {
     const attempt = ++bootAttempt.current;
@@ -173,6 +182,23 @@ export function App() {
   useEffect(() => {
     let disposed = false;
     let stop: (() => void) | undefined;
+    const metadata = listen<string>("scholar:metadata", ({ payload }) => {
+      if (disposed) return;
+      void invoke<Paper[]>("list_papers")
+        .then((data) => {
+          if (disposed) return;
+          const paper = data.find((x) => x.id === payload);
+          if (!paper) return;
+          const replace = (old: Paper | null) =>
+            old?.id === payload ? paper : old;
+          setPapers((rows) =>
+            rows.map((row) => (row.id === payload ? paper : row)),
+          );
+          if (!detailOpen.current) setSelected(replace);
+          setActive(replace);
+        })
+        .catch(fail);
+    });
     void listen(
       "scholar:library-changed",
       () => void refresh().catch(fail),
@@ -183,6 +209,7 @@ export function App() {
     return () => {
       disposed = true;
       stop?.();
+      void metadata.then((unlisten) => unlisten()).catch(() => {});
     };
   }, []);
   useEffect(() => {
@@ -256,6 +283,7 @@ export function App() {
   const open = async (paper: Paper, page: number | null = null) => {
     if (!(await canLeave())) return;
     setActive(paper);
+    setMessage("");
     setShowNotes(sidebarPreference("notes"));
     setShowDetails(false);
     setSelected(paper);
@@ -517,6 +545,10 @@ export function App() {
               onDiscover={(topic, web) => {
                 setDiscoveryTopic({ topic, web });
                 setDiscoveryOpen(true);
+              }}
+              onLocalSettings={() => {
+                setSettingsTab("local");
+                setSettings(true);
               }}
               onModelSettings={() => {
                 setSettingsTab("models");
@@ -1413,6 +1445,13 @@ export function App() {
                 </button>
                 <button
                   role="tab"
+                  aria-selected={settingsTab === "local"}
+                  onClick={() => setSettingsTab("local")}
+                >
+                  离线翻译
+                </button>
+                <button
+                  role="tab"
                   aria-selected={settingsTab === "plugins"}
                   onClick={() => setSettingsTab("plugins")}
                 >
@@ -1499,14 +1538,11 @@ export function App() {
                     />
                   </>
                 )}
-                {settingsTab === "models" && <ModelSettings />}
-                {settingsTab === "plugins" && <ModelSettings library />}
-                <hr />
                 {settingsTab === "models" && (
-                  <small>
-                    Scholar{updates.status ? ` ${updates.status.version}` : ""}
-                  </small>
+                  <ModelSettings onLocal={() => setSettingsTab("local")} />
                 )}
+                {settingsTab === "local" && <LocalModels />}
+                {settingsTab === "plugins" && <ModelSettings library />}
               </div>
             </div>
           </section>

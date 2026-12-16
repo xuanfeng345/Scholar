@@ -333,6 +333,10 @@ def revise(request):
         current = revision_unicode("\n".join("".join(glyph["c"] for glyph in line).strip() for line in lines))
         if not selected or not current.strip():
             raise ValueError("无法可靠读取这一段译文")
+        # Older alignment caches only have coordinates. Reading these glyphs
+        # does not require the uniform font checks needed for PDF replacement.
+        if request.get("read_only") is True and "text" not in request:
+            return {"text": current}
         flags = {span["flags"] & 18 for _, span, _ in selected}
         colors = {span["color"] for _, span, _ in selected}
         sizes = [span["size"] for _, span, _ in selected]

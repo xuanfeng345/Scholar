@@ -218,6 +218,10 @@ fn head(folder: &Path, id: &str, base: &str) -> Result<String> {
     }
 }
 
+pub(super) fn has_edits(folder: &Path, id: &str, base: &str) -> Result<bool> {
+    Ok(head(folder, id, base)? != base)
+}
+
 fn set_head(folder: &Path, id: &str, base: &str, revision: &str) -> Result<()> {
     let mut file = tempfile::NamedTempFile::new_in(folder).map_err(err)?;
     serde_json::to_writer(&mut file, revision).map_err(err)?;
@@ -301,6 +305,7 @@ pub async fn inspect_pdf_paragraph(
     revision: String,
     page: u32,
     anchor_id: String,
+    read_only: Option<bool>,
 ) -> Result<String> {
     let root = state.root.clone();
     tauri::async_runtime::spawn_blocking(move || {
@@ -308,7 +313,7 @@ pub async fn inspect_pdf_paragraph(
         let result = run(
             &directory,
             json!({"method":"revise", "path":directory.join(format!("{revision}.pdf")),
-            "page":page, "target":anchor.target}),
+            "page":page, "target":anchor.target, "read_only":read_only.unwrap_or(false)}),
         )?;
         result["text"]
             .as_str()
@@ -355,6 +360,7 @@ pub async fn preview_pdf_revision(
         let preserved = data["preserved"].as_bool().unwrap_or(false);
         anchor.target = serde_json::from_value(data["target"].clone()).map_err(err)?;
         anchor.sentences.clear();
+        anchor.target_text = text.trim().to_owned();
         if !preserved {
             anchor.target_format.clear();
         }

@@ -6,7 +6,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { PublicProvider } from "../ai";
-import { preferredProvider } from "../readingPreferences";
+import { rememberProvider, suggestedModel } from "../readingPreferences";
 import { confirmAction } from "./ConfirmationHost";
 import "./paper-discovery.css";
 
@@ -91,12 +91,7 @@ export function PaperDiscovery({
         if (!mounted.current) return;
         const current = configured.filter((item) => !isFastTranslation(item));
         setProviders(current);
-        const preferred = preferredProvider("discovery");
-        setProviderId(
-          current.find((provider) => provider.id === preferred)?.id ??
-            current[0]?.id ??
-            "",
-        );
+        setProviderId(suggestedModel(current, "discovery"));
       })
       .catch((reason) => {
         if (mounted.current) setError(String(reason));
@@ -168,6 +163,7 @@ export function PaperDiscovery({
           allowRemote: !local,
         }),
       (items) => {
+        rememberProvider(provider.id, "discovery");
         setQueries(items.join("\n"));
         setResult(null);
       },
@@ -318,7 +314,7 @@ export function PaperDiscovery({
             <option value="">选择模型</option>
             {providers.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.name}
+                {item.name} · {item.model}
               </option>
             ))}
           </select>

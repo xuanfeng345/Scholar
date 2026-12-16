@@ -95,11 +95,21 @@ impl Drop for Guard {
     }
 }
 pub(crate) fn collect(
+    c: Command,
+    input: &str,
+    cancel: &CancellationToken,
+    limit: Duration,
+    label: &'static str,
+) -> Result<Vec<String>> {
+    collect_limited(c, input, cancel, limit, label, 1024 * 1024)
+}
+fn collect_limited(
     mut c: Command,
     input: &str,
     cancel: &CancellationToken,
     limit: Duration,
     label: &'static str,
+    line_limit: u64,
 ) -> Result<Vec<String>> {
     if cancel.is_cancelled() {
         return Err("任务已取消".into());
@@ -141,13 +151,13 @@ pub(crate) fn collect(
             let mut line = vec![];
             let read = reader
                 .by_ref()
-                .take(1024 * 1024 + 1)
+                .take(line_limit + 1)
                 .read_until(b'\n', &mut line);
             match read {
                 Ok(0) => break,
                 Ok(n) => {
                     total += n;
-                    if n > 1024 * 1024 || total > 4 * 1024 * 1024 {
+                    if n as u64 > line_limit || total > 4 * 1024 * 1024 {
                         let _ = tx.send(Err(format!("{label} 输出过大")));
                         break;
                     }
@@ -212,6 +222,83 @@ pub struct Status {
     pub logged_in: bool,
     pub message: String,
 }
+
+fn visible_models(text: &str) -> Result<Vec<String>> {
+    #[derive(serde::Deserialize)]
+    struct Catalog {
+        models: Vec<Entry>,
+    }
+    #[derive(serde::Deserialize)]
+    struct Entry {
+        slug: String,
+        visibility: String,
+        #[serde(default)]
+        priority: Option<i64>,
+    }
+    let mut catalog: Catalog =
+        serde_json::from_str(text).map_err(|_| "无法读取 Codex 型号目录，可手动填写型号")?;
+    catalog
+        .models
+        .sort_by_key(|m| m.priority.unwrap_or(i64::MAX));
+    let mut choices = Vec::new();
+    for item in catalog.models {
+        if item.visibility == "list"
+            && !item.slug.is_empty()
+            && item.slug.len() <= 180
+            && !item.slug.starts_with('-')
+            && item
+                .slug
+                .bytes()
+                .all(|ch| ch.is_ascii_alphanumeric() || b".-_/:".contains(&ch))
+            && !choices.contains(&item.slug)
+        {
+            choices.push(item.slug);
+            if choices.len() == 256 {
+                break;
+            }
+        }
+    }
+    if choices.is_empty() {
+        return Err("Codex 没有返回可选型号，请检查登录或手动填写".into());
+    }
+    Ok(choices)
+}
+
+/// Use the official CLI catalog. Only model identifiers leave this adapter.
+/// Do not return the raw catalog or read account files.
+#[tauri::command]
+pub async fn ai_codex_models(
+    state: tauri::State<'_, crate::AppState>,
+    path: String,
+) -> Result<Vec<String>> {
+    let work = state.root.join("codex-work");
+    tauri::async_runtime::spawn_blocking(move || {
+        fs::create_dir_all(&work).map_err(err)?;
+        let executable = resolve(&path)?;
+        let mut cli = command(&executable, &work);
+        cli.args(["--no-daemon", "debug", "models"]);
+        let lines = collect_limited(
+            cli,
+            "",
+            &CancellationToken::new(),
+            Duration::from_secs(26),
+            "Codex 型号目录",
+            4 * 1024 * 1024,
+        )?;
+        visible_models(&lines.concat())
+    })
+    .await
+    .map_err(err)?
+}
+
+#[cfg(test)]
+#[test]
+fn catalog_uses_visible_ids_only() {
+    let input = r#"{"models":[{"slug":"model-b","visibility":"list","priority":3},{"slug":"model-a","visibility":"list","priority":1},{"slug":"model-b","visibility":"list"},{"slug":"internal","visibility":"hide"},{"slug":"--invalid","visibility":"list"}]}"#;
+    assert_eq!(visible_models(input).unwrap(), vec!["model-a", "model-b"]);
+    assert!(visible_models("{}").is_err());
+}
+
 pub fn status(root: &Path, custom: &str) -> Result<Status> {
     let exe = match resolve(custom) {
         Ok(exe) => exe,

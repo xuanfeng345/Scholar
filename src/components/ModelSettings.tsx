@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import {
   isManagedTranslation,
@@ -23,7 +23,7 @@ const apiPresets = {
     models: ["kimi-k2-thinking"],
   },
   qwen: {
-    name: "通义千问 API",
+    name: "通义千问云 API",
     base: "https://dashscope.aliyuncs.com/compatible-mode/v1",
     models: ["qwen-plus", "qwen4-max"],
   },
@@ -112,11 +112,11 @@ const choices: { id: Service; name: string; description: string }[] = [
   {
     id: "custom",
     name: "自定义服务",
-    description: "学校接口、本机模型或其他兼容服务",
+    description: "学校接口或其他 OpenAI 兼容服务",
   },
 ];
 const models: Record<Exclude<Service, ApiPreset>, string[]> = {
-  codex: ["gpt-6-luna", "gpt-6.1-sol", "gpt-6.1-terra"],
+  codex: ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6-luna"],
   openai: ["gpt-6-luna", "gpt-6.1-sol", "gpt-6.1-terra"],
   deepseek: ["deepseek-flash", "deepseek-v4-pro"],
   custom: [],
@@ -196,9 +196,11 @@ function fields(p: PublicProvider): Provider {
 export function ModelSettings({
   library = false,
   forSearch = false,
+  onLocal,
 }: {
   library?: boolean;
   forSearch?: boolean;
+  onLocal?: () => void;
 }) {
   const firstService = library ? "pi_openrouter" : "codex";
   const [providers, setProviders] = useState<PublicProvider[]>([]),
@@ -214,7 +216,13 @@ export function ModelSettings({
     [status, setStatus] = useState(""),
     [checking, setChecking] = useState(false),
     [customModel, setCustomModel] = useState(false);
-  const [managed, setManaged] = useState<PublicProvider | null>(null);
+  const pendingCatalog = useRef(0);
+  const [catalog, setCatalog] = useState<string[]>([]);
+  const [fetching, setFetching] = useState(false);
+  const [service, setService] = useState<Service>(firstService);
+  const [expanded, setExpanded] = useState(false);
+  const [retrieval, setRetrieval] = useState("");
+  const [roundTrip, setRoundTrip] = useState<number | null>(null);
   const [defaults, setDefaults] = useState(() => ({
     discovery: taskProvider("discovery"),
     question: taskProvider("question"),
@@ -241,19 +249,28 @@ export function ModelSettings({
       return next;
     });
   };
-  const service = infer(draft),
-    codex = service === "codex";
+  const codex = service === "codex";
   const plugin = pluginId(service) ? optionalPlugins[service] : null;
   const ownsLogin = codex || service === "claude_code";
   const needsKey = !ownsLogin && service !== "custom";
   const reload = () =>
     invoke<PublicProvider[]>("ai_providers").then((data) => {
-      setManaged(data.find(isManagedTranslation) ?? null);
       const available = data.filter((p) => !isManagedTranslation(p));
       setProviders(available);
       return available;
     });
+  const editable = providers;
+  const online = providers.filter(
+    (p) => !p.local && p.transport !== "mtranserver",
+  );
   const select = (p: Provider, saved = false) => {
+    pendingCatalog.current++;
+    setFetching(false);
+    setService(infer(p));
+    setExpanded(!saved);
+    setCatalog([]);
+    setRetrieval("");
+    setRoundTrip(null);
     setDraft(p);
     setKey("");
     setClear(false);
@@ -285,6 +302,14 @@ export function ModelSettings({
     };
   }, []);
   const change = (patch: Partial<Provider>) => {
+    if ("endpoint" in patch || "codex_path" in patch) {
+      pendingCatalog.current++;
+      setFetching(false);
+      setCatalog([]);
+      setRetrieval("");
+    }
+    setError("");
+    setRoundTrip(null);
     setDraft((old) => ({ ...old, ...patch }));
     setUnsaved(true);
     setMessage("");
@@ -330,19 +355,71 @@ export function ModelSettings({
       setChecking(false);
     }
   };
+  const fullAddress = () => {
+    const base = draft.endpoint.trim().replace(/\/+$/, "");
+    return !codex && !plugin && base && !base.endsWith("/chat/completions")
+      ? base + "/chat/completions"
+      : base;
+  };
+  const saved = editable.find((p) => p.id === draft.id);
+  const sameAddress = saved?.endpoint === fullAddress();
+  const credential = sameAddress && saved?.has_credential && !clear;
+  const modelsForService = catalog.length
+    ? catalog
+    : [...modelOptions(service)];
+  const getModels = async () => {
+    const request = ++pendingCatalog.current;
+    setFetching(true);
+    setError("");
+    setRetrieval("");
+    setMessage("");
+    try {
+      if (!fullAddress()) throw new Error("先填写服务地址");
+      if (needsKey && !key.trim() && !credential)
+        throw new Error("请输入此服务的 API 密钥");
+      const list = codex
+        ? await invoke<string[]>("ai_codex_models", { path: draft.codex_path })
+        : await invoke<string[]>("ai_list_models", {
+            address: fullAddress(),
+            providerId: credential ? draft.id : null,
+            apiKey: key.trim() || null,
+          });
+      if (pendingCatalog.current !== request) return;
+      setCatalog(list);
+      const found = list.includes(draft.model);
+      if (!found && !draft.model && list.length === 1) {
+        change({ model: list[0] });
+        setCustomModel(false);
+      } else if (!found && !draft.model) setCustomModel(false);
+      else setCustomModel(!found);
+      setRetrieval(
+        "已读取 " +
+          list.length +
+          " 个模型" +
+          (!found && draft.model ? "，当前标识未在列表内" : ""),
+      );
+    } catch (e) {
+      if (pendingCatalog.current === request)
+        setRetrieval(String(e).replace(/^Error: /, ""));
+    } finally {
+      if (pendingCatalog.current === request) setFetching(false);
+    }
+  };
+  const probe = async (providerId: string) => {
+    const start = performance.now();
+    setRoundTrip(null);
+    await invoke<string>("ai_test_provider", { providerId });
+    setRoundTrip((performance.now() - start) / 1000);
+    testState(providerId, true);
+    setMessage("连接成功");
+  };
   const save = async (withTest = false) => {
     setBusy(true);
     setError("");
     setMessage("");
     try {
-      let endpoint = draft.endpoint.trim().replace(/\/+$/, "");
-      if (
-        !codex &&
-        !plugin &&
-        endpoint &&
-        !endpoint.endsWith("/chat/completions")
-      )
-        endpoint += "/chat/completions";
+      const endpoint = fullAddress();
+      if (!draft.model.trim()) throw new Error("请选择模型或填写模型标识。");
       const savedProfile = providers.find((p) => p.id === draft.id);
       if (
         needsKey &&
@@ -370,10 +447,7 @@ export function ModelSettings({
       if (withTest) {
         setMessage("已保存，正在发送短文本测试…");
         try {
-          setMessage(
-            await invoke<string>("ai_test_provider", { providerId: id }),
-          );
-          testState(id, true);
+          await probe(id);
         } catch (failure) {
           setMessage("配置已保存。");
           setError(String(failure));
@@ -391,10 +465,10 @@ export function ModelSettings({
     setMessage("正在测试连接，只发送短文本，请稍候…");
     setError("");
     try {
-      setMessage(await invoke<string>("ai_test_provider", { providerId }));
-      if (providerId !== managed?.id) testState(providerId, true);
+      await probe(providerId);
     } catch (e) {
       testState(providerId, false);
+      setMessage("");
       setError(String(e));
     } finally {
       setBusy(false);
@@ -405,8 +479,10 @@ export function ModelSettings({
     try {
       await invoke("ai_remove_provider", { id: draft.id });
       testState(draft.id, false);
-      await reload();
-      select(preset(service));
+      const next = (await reload())[0];
+      for (const task of ["question", "discovery"] as const)
+        if (taskProvider(task) === draft.id) rememberTaskProvider(task, "");
+      select(next ? fields(next) : preset(service), !!next);
       setMessage("配置已移除，已保存的译文和总结仍保留。");
     } catch (e) {
       setError(String(e));
@@ -436,26 +512,22 @@ export function ModelSettings({
   };
   return (
     <section className="model-settings">
-      <h3>{library ? "模型插件" : "模型连接"}</h3>
-      <p className="hint">
-        {library
-          ? "选择一个内置插件。保存配置后可用于检索与问答。"
-          : forSearch
-            ? "连接一个模型，用于生成可编辑的论文检索式。"
-            : "连接账号或保存 API 配置，并选择各项科研任务的默认模型。"}
-      </p>
-      {!forSearch && !library && managed && (
-        <div className="codex-login">
-          <p>已检测到本机快速翻译 · 离线英译简中</p>
-          <button
-            disabled={busy || loading || checking}
-            onClick={() => void test(managed.id)}
-          >
-            测试本机翻译
-          </button>
+      {!forSearch && (
+        <div className="model-head">
+          <h3>{library ? "模型插件" : "模型连接"}</h3>
+          {draft.id ? (
+            <button
+              disabled={busy || checking || fetching}
+              onClick={() => select(preset(firstService))}
+            >
+              添加连接
+            </button>
+          ) : (
+            onLocal && <button onClick={onLocal}>离线翻译</button>
+          )}
         </div>
       )}
-      {!library && !forSearch && providers.length > 0 && (
+      {!library && !forSearch && online.length > 1 && (
         <div className="model-task-defaults">
           {(
             [
@@ -468,7 +540,7 @@ export function ModelSettings({
               <select
                 aria-label={label}
                 value={
-                  providers.some((p) => p.id === defaults[task])
+                  online.some((p) => p.id === defaults[task])
                     ? defaults[task]
                     : ""
                 }
@@ -479,9 +551,10 @@ export function ModelSettings({
                 }}
               >
                 <option value="">自动选择</option>
-                {providers.map((p) => (
+                {online.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.name} · {p.model}
+                    {p.name}
+                    {" · " + p.model}
                   </option>
                 ))}
               </select>
@@ -489,315 +562,417 @@ export function ModelSettings({
           ))}
         </div>
       )}
-      {providers.length > 0 && (
-        <label>
-          已保存的配置
-          <select
-            aria-label="已保存的配置"
-            value={draft.id}
-            disabled={busy || loading || checking}
-            onChange={(e) => {
-              const p = providers.find((p) => p.id === e.target.value);
-              select(p ? fields(p) : preset(service), !!p);
-            }}
+      {editable.length > 0 &&
+        (editable.length > 1 || !draft.id || forSearch) && (
+          <div className="profile-picker">
+            <label>
+              已保存的配置
+              <select
+                aria-label="已保存的配置"
+                value={draft.id}
+                disabled={busy || loading || checking || fetching}
+                onChange={(e) => {
+                  const p = providers.find((p) => p.id === e.target.value);
+                  select(p ? fields(p) : preset(service), !!p);
+                }}
+              >
+                <option value="">添加新配置</option>
+                {editable.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} · {p.model}
+                    {tested[p.id] ? " · 已测试" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {draft.id && existing && (
+              <button
+                disabled={busy || checking || fetching}
+                aria-expanded={expanded}
+                onClick={() =>
+                  unsaved
+                    ? select(fields(existing), true)
+                    : setExpanded(!expanded)
+                }
+              >
+                {expanded ? (unsaved ? "取消编辑" : "收起") : "编辑连接"}
+              </button>
+            )}
+          </div>
+        )}
+      {draft.id && existing && editable.length === 1 && !forSearch && (
+        <div className="saved-summary">
+          <div>
+            <strong>{existing.name}</strong>
+            <span>
+              {existing.local
+                ? "本机"
+                : ownsLogin
+                  ? "账号授权"
+                  : existing.has_credential
+                    ? "已保存密钥"
+                    : "未配置密钥"}{" "}
+              · {existing.model}
+              {tested[existing.id] ? " · 已测试" : ""}
+            </span>
+          </div>
+          <button
+            disabled={busy || checking || fetching}
+            aria-expanded={expanded}
+            onClick={() =>
+              unsaved ? select(fields(existing), true) : setExpanded(!expanded)
+            }
           >
-            <option value="">添加新配置</option>
-            {providers.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-                {tested[p.id] ? " · 文本已通过" : ""}
-              </option>
-            ))}
-          </select>
-        </label>
+            {expanded ? (unsaved ? "取消编辑" : "收起") : "编辑连接"}
+          </button>
+        </div>
       )}
-      <div className="model-service">
-        {draft.id ? (
-          <strong>
-            {choices.find((choice) => choice.id === service)?.name}
-          </strong>
-        ) : (
-          <label>
-            接入方式
-            <select
-              value={service}
-              disabled={busy || loading || checking}
-              onChange={(event) => {
-                const choice = choices.find(
-                  ({ id }) => id === event.target.value,
-                );
-                if (choice) select(preset(choice.id));
-              }}
-            >
-              {["账号登录", "API 密钥", "外部组件", "其他"].map((group) => (
-                <optgroup key={group} label={group}>
-                  {choices
-                    .filter(({ id }) => serviceGroup(id) === group)
-                    .map(({ id, name }) => (
-                      <option key={id} value={id}>
-                        {name}
-                      </option>
-                    ))}
-                </optgroup>
-              ))}
-            </select>
-          </label>
-        )}
-        <p className="hint">
-          {choices.find((choice) => choice.id === service)?.description}
-        </p>
-      </div>
-      <fieldset disabled={busy || loading || checking}>
-        {plugin && (
-          <div className="codex-login">
-            {plugin.path && (
-              <>
-                <label>
-                  {plugin.path}
-                  <input
-                    aria-label={plugin.path}
-                    value={draft.runtime_path ?? ""}
-                    placeholder={plugin.example}
-                    spellCheck={false}
-                    onChange={(event) =>
-                      change({ runtime_path: event.target.value })
-                    }
-                  />
-                </label>
-                <button type="button" onClick={() => void chooseRuntime()}>
-                  {service === "dsh" ? "选择安装目录" : "选择程序"}
-                </button>
-              </>
-            )}
-            {service === "antigravity" && (
-              <p className="hint">
-                可在独立 Python 环境安装 google-antigravity，再选择该环境的
-                python.exe。
-              </p>
-            )}
-            {service === "dsh" && (
-              <p className="hint">
-                复用 DSH Desktop 自带的文本模型组件。这里使用 DeepSeek API
-                密钥。
-              </p>
-            )}
-            {!ownsLogin && (
-              <button disabled={checking} onClick={() => void check()}>
-                {checking ? "检测中…" : "检测运行时"}
-              </button>
-            )}
-            {!ownsLogin && status && <p role="status">{status}</p>}
-          </div>
-        )}
-        {ownsLogin ? (
-          <div className="codex-login">
-            <p>
-              {codex
-                ? "通过本机 Codex 连接 ChatGPT 账号。"
-                : "通过本机 Claude Code 连接 Claude 账号。"}
-            </p>
-            <button disabled={checking} onClick={() => void browserLogin()}>
-              在浏览器登录
-            </button>
-            <button disabled={checking} onClick={() => void check()}>
-              {checking ? "检测中…" : "检测本机登录"}
-            </button>
-            {status && <p role="status">{status}</p>}
-          </div>
-        ) : (
-          !ownsLogin && (
-            <>
+      {(!draft.id || expanded) && (
+        <>
+          <div className="model-service">
+            {draft.id ? null : (
               <label>
-                API 密钥
-                <input
-                  aria-label="模型 API 密钥"
-                  type="password"
-                  autoComplete="new-password"
-                  value={key}
-                  placeholder={
-                    existing?.has_credential
-                      ? "已安全保存，留空保持原密钥"
-                      : service === "custom"
-                        ? "本机无认证服务可留空"
-                        : "粘贴对应平台的 API Key"
-                  }
-                  onChange={(e) => {
-                    setKey(e.target.value);
-                    setUnsaved(true);
+                接入方式
+                <select
+                  value={service}
+                  disabled={busy || loading || checking || fetching}
+                  onChange={(event) => {
+                    const choice = choices.find(
+                      ({ id }) => id === event.target.value,
+                    );
+                    if (choice) select(preset(choice.id));
                   }}
-                />
+                >
+                  {["账号登录", "API 密钥", "外部组件", "其他"].map((group) => (
+                    <optgroup key={group} label={group}>
+                      {choices
+                        .filter(({ id }) => serviceGroup(id) === group)
+                        .map(({ id, name }) => (
+                          <option key={id} value={id}>
+                            {name}
+                          </option>
+                        ))}
+                    </optgroup>
+                  ))}
+                </select>
               </label>
+            )}
+            {!ownsLogin && !draft.id && (
               <p className="hint">
-                {service === "openai"
-                  ? "使用你在 OpenAI 平台创建的 API Key；订阅登录请选上方 Codex。"
-                  : service === "deepseek"
-                    ? "使用 DeepSeek 开放平台的 API Key，服务地址已经填好。"
-                    : plugin
-                      ? "密钥保存在本机；点击测试只发送一条短文本。"
-                      : "支持 OpenAI 兼容接口；本机模型需要先启动对应服务。"}
+                {choices.find((choice) => choice.id === service)?.description}
               </p>
-            </>
-          )
-        )}
-        <label>
-          选择模型
-          <select
-            aria-label="选择模型"
-            value={customModel ? "custom" : draft.model}
-            onChange={(e) => {
-              const other = e.target.value === "custom";
-              setCustomModel(other);
-              change({ model: other ? "" : e.target.value });
-            }}
-          >
-            {modelOptions(service).map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
-            ))}
-            <option value="custom">填写其他模型</option>
-          </select>
-        </label>
-        {(customModel || service === "custom") && (
-          <label>
-            模型名称
-            <input
-              aria-label="模型标识"
-              value={draft.model}
-              placeholder="填写服务或 Codex 中可用的模型名称"
-              onChange={(e) => change({ model: e.target.value })}
-            />
-          </label>
-        )}
-
-        <details open={service === "custom"}>
-          <summary>高级设置</summary>
-          <label>
-            配置名称
-            <input
-              aria-label="模型显示名称"
-              value={draft.name}
-              onChange={(e) => change({ name: e.target.value })}
-            />
-          </label>
-          {codex ? (
-            <div className="codex-login">
+            )}
+          </div>
+          <fieldset disabled={busy || loading || checking || fetching}>
+            {service === "custom" && (
               <label>
-                Codex 程序路径（可选）
+                服务地址
                 <input
-                  aria-label="Codex 程序路径"
-                  value={draft.codex_path}
-                  placeholder="留空自动检测 codex.exe"
-                  onChange={(e) => change({ codex_path: e.target.value })}
+                  aria-label="模型 API 地址"
+                  value={draft.endpoint.replace(/\/chat\/completions$/, "")}
+                  placeholder="https://服务地址/v1"
+                  spellCheck={false}
+                  onChange={(e) => change({ endpoint: e.target.value })}
                 />
               </label>
-              <button type="button" onClick={() => void chooseRuntime()}>
-                选择程序
-              </button>
-            </div>
-          ) : (
-            !plugin && (
-              <>
-                <label>
-                  服务地址
-                  <input
-                    aria-label="模型 API 地址"
-                    value={draft.endpoint.replace(/\/chat\/completions$/, "")}
-                    placeholder="https://服务地址/v1"
-                    spellCheck={false}
-                    onChange={(e) => change({ endpoint: e.target.value })}
-                  />
-                </label>
-                <p className="hint">
-                  填写 Base URL 即可，程序会补上请求路径。远程需 HTTPS，本机可用
-                  http://127.0.0.1:端口/v1。
+            )}
+            {plugin && (
+              <div className="codex-login">
+                {plugin.path && (
+                  <>
+                    <label>
+                      {plugin.path}
+                      <input
+                        aria-label={plugin.path}
+                        value={draft.runtime_path ?? ""}
+                        placeholder={plugin.example}
+                        spellCheck={false}
+                        onChange={(event) =>
+                          change({ runtime_path: event.target.value })
+                        }
+                      />
+                    </label>
+                    <button type="button" onClick={() => void chooseRuntime()}>
+                      {service === "dsh" ? "选择安装目录" : "选择程序"}
+                    </button>
+                  </>
+                )}
+                {service === "antigravity" && (
+                  <p className="hint">
+                    可在独立 Python 环境安装 google-antigravity，再选择该环境的
+                    python.exe。
+                  </p>
+                )}
+                {service === "dsh" && (
+                  <p className="hint">
+                    复用 DSH Desktop 自带的文本模型组件。这里使用 DeepSeek API
+                    密钥。
+                  </p>
+                )}
+                {!ownsLogin && (
+                  <button disabled={checking} onClick={() => void check()}>
+                    {checking ? "检测中…" : "检测运行时"}
+                  </button>
+                )}
+                {!ownsLogin && status && <p role="status">{status}</p>}
+              </div>
+            )}
+            {ownsLogin ? (
+              <div className="codex-login">
+                <p>
+                  {codex
+                    ? "使用已登录的 ChatGPT，联网处理所选内容。"
+                    : "通过本机 Claude Code 连接 Claude 账号。"}
                 </p>
-                <label className="check-label">
-                  <input
-                    type="checkbox"
-                    checked={draft.json_mode}
-                    onChange={(e) => change({ json_mode: e.target.checked })}
-                  />
-                  启用服务的 JSON 模式
-                </label>
-                <label>
-                  输出长度
-                  <select
-                    aria-label="模型输出长度"
-                    value={draft.max_output_tokens ?? ""}
-                    onChange={(event) =>
-                      change({
-                        max_output_tokens: event.target.value
-                          ? Number(event.target.value)
-                          : null,
-                      })
-                    }
-                  >
-                    <option value="">自动</option>
-                    <option value="4096">精简</option>
-                    <option value="8192">标准</option>
-                    <option value="16384">长报告</option>
-                    <option value="32768">更长</option>
-                  </select>
-                </label>
-                <label className="check-label">
-                  <input
-                    type="checkbox"
-                    checked={draft.temperature !== null}
-                    onChange={(e) =>
-                      change({ temperature: e.target.checked ? 0.1 : null })
-                    }
-                  />
-                  发送 temperature = 0.1（服务需支持）
-                </label>
-                {existing?.has_credential && (
-                  <label className="check-label">
+                <button disabled={checking} onClick={() => void browserLogin()}>
+                  在浏览器登录
+                </button>
+                <button disabled={checking} onClick={() => void check()}>
+                  {checking ? "检测中…" : "检测本机登录"}
+                </button>
+                {status && <p role="status">{status}</p>}
+              </div>
+            ) : (
+              !ownsLogin && (
+                <>
+                  <label>
+                    API 密钥
                     <input
-                      type="checkbox"
-                      checked={clear}
+                      aria-label="模型 API 密钥"
+                      type="password"
+                      autoComplete="new-password"
+                      value={key}
+                      placeholder={
+                        credential
+                          ? "已安全保存，留空保持原密钥"
+                          : service === "custom"
+                            ? "服务未要求认证时可留空"
+                            : "粘贴对应平台的 API Key"
+                      }
                       onChange={(e) => {
-                        setClear(e.target.checked);
+                        pendingCatalog.current++;
+                        setFetching(false);
+                        setKey(e.target.value);
+                        setClear(false);
+                        setCatalog([]);
+                        setRetrieval("");
+                        setError("");
+                        setMessage("");
+                        setRoundTrip(null);
                         setUnsaved(true);
                       }}
                     />
-                    移除已保存的密钥
                   </label>
-                )}
-              </>
-            )
-          )}
-          {plugin && existing?.has_credential && (
-            <label className="check-label">
-              <input
-                type="checkbox"
-                checked={clear}
-                onChange={(e) => {
-                  setClear(e.target.checked);
-                  setUnsaved(true);
-                }}
-              />
-              移除已保存的密钥
-            </label>
-          )}
-        </details>
-      </fieldset>
+                  {existing?.has_credential && !sameAddress && !plugin && (
+                    <p className="hint">地址已变更，旧密钥不会发送到新地址。</p>
+                  )}
+                </>
+              )
+            )}
+            <div className="model-picker">
+              {modelsForService.length === 0 ? (
+                <label>
+                  模型名称
+                  <input
+                    aria-label="模型标识"
+                    value={draft.model}
+                    placeholder="直接填写，或读取可用模型"
+                    onChange={(e) => change({ model: e.target.value })}
+                  />
+                </label>
+              ) : (
+                <label>
+                  选择模型
+                  <select
+                    aria-label="选择模型"
+                    value={customModel ? "custom" : draft.model}
+                    onChange={(e) => {
+                      const other = e.target.value === "custom";
+                      setCustomModel(other);
+                      change({ model: other ? "" : e.target.value });
+                    }}
+                  >
+                    {!customModel && !draft.model && (
+                      <option value="">选择可用模型</option>
+                    )}
+                    {modelsForService.map((m) => (
+                      <option key={m} value={m}>
+                        {m}
+                      </option>
+                    ))}
+                    <option value="custom">填写其他模型</option>
+                  </select>
+                </label>
+              )}
+              {!plugin && (
+                <button
+                  type="button"
+                  className="retrieve-models"
+                  disabled={!fullAddress() || fetching}
+                  onClick={() => void getModels()}
+                >
+                  {fetching
+                    ? "读取中…"
+                    : catalog.length
+                      ? "刷新列表"
+                      : "获取模型列表"}
+                </button>
+              )}
+            </div>
+            {retrieval && (
+              <p className="model-retrieval hint" role="status">
+                {retrieval}
+              </p>
+            )}
+            {customModel && modelsForService.length > 0 && (
+              <label>
+                模型名称
+                <input
+                  aria-label="模型标识"
+                  value={draft.model}
+                  placeholder="填写或粘贴模型标识"
+                  onChange={(e) => change({ model: e.target.value })}
+                />
+              </label>
+            )}
+
+            <details>
+              <summary>高级设置</summary>
+              <label>
+                配置名称
+                <input
+                  aria-label="模型显示名称"
+                  value={draft.name}
+                  onChange={(e) => change({ name: e.target.value })}
+                />
+              </label>
+              {codex ? (
+                <div className="codex-login">
+                  <label>
+                    Codex 程序路径（可选）
+                    <input
+                      aria-label="Codex 程序路径"
+                      value={draft.codex_path}
+                      placeholder="留空自动检测 codex.exe"
+                      onChange={(e) => change({ codex_path: e.target.value })}
+                    />
+                  </label>
+                  <button type="button" onClick={() => void chooseRuntime()}>
+                    选择程序
+                  </button>
+                </div>
+              ) : (
+                !plugin && (
+                  <>
+                    {service !== "custom" && (
+                      <label>
+                        服务地址
+                        <input
+                          aria-label="模型 API 地址"
+                          value={draft.endpoint.replace(
+                            /\/chat\/completions$/,
+                            "",
+                          )}
+                          placeholder="https://服务地址/v1"
+                          spellCheck={false}
+                          onChange={(e) => change({ endpoint: e.target.value })}
+                        />
+                      </label>
+                    )}
+                    <p className="hint">
+                      填写 Base URL 即可，程序会补上请求路径。远程需
+                      HTTPS，本机可用 http://127.0.0.1:端口/v1。
+                    </p>
+                    <label className="check-label">
+                      <input
+                        type="checkbox"
+                        checked={draft.json_mode}
+                        onChange={(e) =>
+                          change({ json_mode: e.target.checked })
+                        }
+                      />
+                      启用服务的 JSON 模式
+                    </label>
+                    <label>
+                      输出长度
+                      <select
+                        aria-label="模型输出长度"
+                        value={draft.max_output_tokens ?? ""}
+                        onChange={(event) =>
+                          change({
+                            max_output_tokens: event.target.value
+                              ? Number(event.target.value)
+                              : null,
+                          })
+                        }
+                      >
+                        <option value="">自动</option>
+                        <option value="4096">精简</option>
+                        <option value="8192">标准</option>
+                        <option value="16384">长报告</option>
+                        <option value="32768">更长</option>
+                      </select>
+                    </label>
+                    <label className="check-label">
+                      <input
+                        type="checkbox"
+                        checked={draft.temperature !== null}
+                        onChange={(e) =>
+                          change({ temperature: e.target.checked ? 0.1 : null })
+                        }
+                      />
+                      发送 temperature = 0.1（服务需支持）
+                    </label>
+                    {existing?.has_credential && (
+                      <label className="check-label">
+                        <input
+                          type="checkbox"
+                          checked={clear}
+                          onChange={(e) => {
+                            setClear(e.target.checked);
+                            setUnsaved(true);
+                          }}
+                        />
+                        移除已保存的密钥
+                      </label>
+                    )}
+                  </>
+                )
+              )}
+              {plugin && existing?.has_credential && (
+                <label className="check-label">
+                  <input
+                    type="checkbox"
+                    checked={clear}
+                    onChange={(e) => {
+                      setClear(e.target.checked);
+                      setUnsaved(true);
+                    }}
+                  />
+                  移除已保存的密钥
+                </label>
+              )}
+            </details>
+          </fieldset>
+        </>
+      )}
       <div className="model-actions">
         <button
           className="primary"
-          disabled={busy || loading || checking}
+          disabled={busy || loading || checking || fetching}
           onClick={() => void (unsaved ? save(true) : test())}
         >
           {busy ? "处理中…" : unsaved ? "保存并测试" : "测试连接"}
         </button>
         {unsaved && (
           <button
-            disabled={busy || loading || checking}
+            disabled={busy || loading || checking || fetching}
             onClick={() => void save()}
           >
             保存配置
           </button>
         )}
-        {draft.id && (
+        {draft.id && expanded && (
           <button
             disabled={busy}
             className="danger"
@@ -808,7 +983,9 @@ export function ModelSettings({
         )}
       </div>
       <p className="hint">
-        连接测试只发送一条示例短文本，可能消耗少量对应服务额度。
+        {draft.id && !unsaved && existing?.local
+          ? "向已配置的服务发送一条测试短句。"
+          : "测试只发送示例短句，可能消耗少量服务额度。"}
       </p>
       {error && (
         <p role="alert" className="danger">
@@ -816,8 +993,11 @@ export function ModelSettings({
         </p>
       )}
       {message && (
-        <p role="status" className="hint">
+        <p role="status" className="model-feedback">
           {message}
+          {roundTrip !== null && !busy
+            ? " · " + roundTrip.toFixed(1) + " 秒"
+            : ""}
         </p>
       )}
       {removing && (

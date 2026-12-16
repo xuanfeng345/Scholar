@@ -287,6 +287,17 @@ pub(crate) fn tokens(text: &str) -> Vec<String> {
             vec!["dataset", "experiment", "evaluation", "benchmark"],
         ),
         (
+            vec![
+                "成功率",
+                "准确率",
+                "识别率",
+                "辨别率",
+                "accuracy",
+                "success rate",
+            ],
+            vec!["success rate", "accuracy", "discrimination"],
+        ),
+        (
             vec!["消融", "ablation"],
             vec!["ablation", "variant", "component"],
         ),
@@ -336,13 +347,118 @@ fn source(block: &anchors::Block, limit: usize) -> EvidenceSource {
         confidence: block.confidence.clone(),
     }
 }
+// Compare entire percentages. A question about 8% must not boost 18%,
+// and a repeated number in a table counts only once.
+fn percentages(value: &str) -> HashSet<String> {
+    static PERCENT: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r"[−+-]?[0-9]+(?:\.[0-9]+)?\s*[%％]").unwrap()
+    });
+    PERCENT
+        .find_iter(value)
+        .map(|m| {
+            let number = m
+                .as_str()
+                .trim_end_matches(['%', '％'])
+                .trim()
+                .replace('−', "-");
+            let number = number.strip_prefix('+').unwrap_or(&number);
+            if number.contains('.') {
+                number
+                    .trim_end_matches('0')
+                    .trim_end_matches('.')
+                    .to_owned()
+            } else {
+                number.to_owned()
+            }
+        })
+        .collect()
+}
+
+fn metric_match(question: &HashSet<String>, quote: &str) -> usize {
+    if question.is_empty() || !quote.contains(['%', '％']) {
+        return 0;
+    }
+    let values = percentages(quote);
+    let count = values.intersection(question).count();
+    count.min(6) * 20
+        + if count == question.len() && count > 1 {
+            32
+        } else {
+            0
+        }
+}
+
+// Inline model names and symbols are protected during translation. The PDF
+// index can therefore split a result into "our model", "π… scored", "87.5%".
+// Rejoin only contiguous prose on the same column for this search. The stored
+// index and the ID of the result line stay intact. Preview shows every line.
+fn attach_metric_context(blocks: &mut Vec<anchors::Block>, metrics: &HashSet<String>) {
+    if metrics.is_empty() {
+        return;
+    }
+    fn continuation(a: &anchors::Block, b: &anchors::Block) -> bool {
+        let (Some(left), Some(right)) = (a.quads.last(), b.quads.first()) else {
+            return false;
+        };
+        let height = (left[3] - left[1]).max(right[3] - right[1]);
+        let gap = left[1] - right[3];
+        a.page_index == b.page_index
+            && a.confidence == "high"
+            && b.confidence == "high"
+            && (!a.translation_eligible || !b.translation_eligible)
+            && !a
+                .text
+                .trim_end()
+                .ends_with(['.', '!', '?', '。', '！', '？'])
+            && a.quads.len() == a.text.lines().count()
+            && b.quads.len() == b.text.lines().count()
+            && height > 0.
+            && gap >= -0.25 * height
+            && gap <= 0.6 * height
+            && (left[0] - right[0]).abs() < 2. * height
+            && left[2].min(right[2]) - left[0].max(right[0]) >= 5. * height
+    }
+    let mut joined: Vec<anchors::Block> = Vec::with_capacity(blocks.len());
+    for mut hit in std::mem::take(blocks) {
+        if metric_match(metrics, &hit.text) > 0 {
+            let mut start = joined.len();
+            let mut count = hit.text.chars().count();
+            let mut next = &hit;
+            for before in joined.iter().rev().take(2) {
+                if !continuation(before, next) {
+                    break;
+                }
+                count += before.text.chars().count() + 1;
+                if count > 2200 {
+                    break;
+                }
+                start -= 1;
+                next = before;
+            }
+            if start < joined.len() {
+                let range = joined[start..].iter().chain(std::iter::once(&hit));
+                let text = range
+                    .clone()
+                    .map(|b| b.text.as_str())
+                    .collect::<Vec<_>>()
+                    .join("\n");
+                hit.quads = range.flat_map(|b| b.quads.iter().copied()).collect();
+                hit.text = text;
+                joined.truncate(start);
+            }
+        }
+        joined.push(hit);
+    }
+    *blocks = joined;
+}
+
 fn retrieve(
     root: &Path,
     paper_id: &str,
     question: &str,
     previous: &[Context],
 ) -> Result<(Vec<EvidenceSource>, Vec<String>)> {
-    let index = anchors::read(root, paper_id)?;
+    let mut index = anchors::read(root, paper_id)?;
     if !index.complete {
         return Err("请先完成本地段落定位，再检索论文证据".into());
     }
@@ -416,6 +532,8 @@ fn retrieve(
         .captures(question)
         .and_then(|m| m[1].parse::<u32>().ok())
         .and_then(|number| number.checked_sub(1));
+    let metrics = percentages(question);
+    attach_metric_context(&mut index.blocks, &metrics);
     let mut ranked = index
         .blocks
         .iter()
@@ -444,6 +562,7 @@ fn retrieve(
                 } else {
                     0
                 }
+                + metric_match(&metrics, &text)
                 + boosts.get(&block.block_id).copied().unwrap_or(0)
                 + if pages.contains(&(block.page_index as i64)) {
                     2
@@ -1406,6 +1525,64 @@ pub fn markdown(threads: &[Thread]) -> String {
         }
     }
     output
+}
+
+#[cfg(test)]
+#[test]
+fn metric_lookup_matches_whole_values() {
+    let requested = percentages("8% 和 37.50％ 分别指什么？");
+    assert_eq!(metric_match(&requested, "18% and 137.5%"), 0);
+    assert_eq!(
+        metric_match(&requested, "8% 8%"),
+        metric_match(&requested, "8.0 %")
+    );
+    assert!(metric_match(&requested, "37.5% and 8 %") > metric_match(&requested, "8%"));
+    assert_eq!(metric_match(&percentages("−8%"), "8%"), 0);
+}
+
+#[cfg(test)]
+#[test]
+fn metric_context_keeps_model_lines_and_respects_columns() {
+    let line = |text: &str, y: f64, protected: bool| anchors::Block {
+        paper_id: "p".into(),
+        page_index: 5,
+        block_id: format!("line{y}"),
+        document_sha: "hash".into(),
+        text: text.into(),
+        quads: vec![[310., y, 540., y + 10.]],
+        confidence: "high".into(),
+        translation_eligible: !protected,
+    };
+    let before = line("After adding a distractor the models", 122., false);
+    let model = line("A and B improved their success rates", 111., true);
+    let hit = line("from 10% and 30% to 70% and 80%.", 100., false);
+    let values = percentages("Why 70%?");
+    let mut rows = vec![before.clone(), model.clone(), hit.clone()];
+    attach_metric_context(&mut rows, &values);
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].block_id, hit.block_id);
+    assert_eq!(
+        rows[0].text,
+        [before.text, model.text.clone(), hit.text.clone()].join("\n")
+    );
+    assert_eq!(rows[0].quads.len(), 3);
+    for case in 0..6 {
+        let mut previous = model.clone();
+        match case {
+            0 => previous.page_index -= 1,
+            1 => previous.quads[0] = [50., 111., 280., 121.],
+            2 => previous.text.push('.'),
+            3 => previous.confidence = "low".into(),
+            4 => previous.quads[0] = [310., 140., 540., 150.],
+            _ => previous.text.push_str("\nmissing coordinates"),
+        }
+        let mut rows = vec![previous, hit.clone()];
+        attach_metric_context(&mut rows, &values);
+        assert_eq!(rows.len(), 2);
+    }
+    let mut rows = vec![model, hit];
+    attach_metric_context(&mut rows, &percentages("17%"));
+    assert_eq!(rows.len(), 2);
 }
 
 #[cfg(test)]

@@ -9,7 +9,7 @@ import type {
   PublicProvider,
 } from "../ai";
 import {
-  preferredProvider,
+  suggestedModel,
   quickEnabled,
   rememberProvider,
   rememberRoute,
@@ -200,8 +200,7 @@ export function AiPanel({
     if (task === "translate") return options[0];
     return (
       options.find((p) => p.id === providerId) ??
-      options.find((p) => p.id === preferredProvider()) ??
-      options[0]
+      options.find((p) => p.id === suggestedModel(options, "question"))
     );
   };
   const availableProviders = providersFor(kind);

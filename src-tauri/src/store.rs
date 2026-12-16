@@ -225,11 +225,15 @@ pub fn paper_path(root: &Path, id: &str) -> Result<PathBuf> {
     }
     Ok(canon)
 }
-pub fn import_file(
+pub fn import_file(root: &Path, source: &Path, progress: impl FnMut(u64, u64)) -> Result<String> {
+    import_with_metadata(root, source, progress).map(|(id, _)| id)
+}
+
+pub fn import_with_metadata(
     root: &Path,
     source: &Path,
     mut progress: impl FnMut(u64, u64),
-) -> Result<String> {
+) -> Result<(String, Option<crate::import_metadata::Pending>)> {
     let meta = source.metadata().map_err(err)?;
     if !meta.is_file() || meta.len() > 2 * 1024 * 1024 * 1024 || meta.len() < 5 {
         return Err("仅接受大小不超过 2 GB 的 PDF 文件".into());
@@ -299,7 +303,7 @@ pub fn import_file(
                 params![now(), id],
             )
             .map_err(err)?;
-            return Ok(id);
+            return Ok((id, None));
         }
         let dest = root.join("papers").join(&sha);
         fs::create_dir_all(&dest).map_err(err)?;
@@ -326,7 +330,13 @@ pub fn import_file(
         )
         .map_err(err)?;
         tx.commit().map_err(err)?;
-        Ok(id)
+        let pending = crate::import_metadata::Pending {
+            id: id.clone(),
+            title,
+            sha,
+            created: time,
+        };
+        Ok((id, Some(pending)))
     })();
     // The staging file belongs to this import. Never touch the source or other jobs.
     if stage.exists() {
@@ -536,6 +546,65 @@ mod tests {
         assert_eq!(papers(t.path()).unwrap().len(), 1);
         assert_eq!(fs::read(source).unwrap(), bytes);
         assert_eq!(fs::read(paper_path(t.path(), &a).unwrap()).unwrap(), bytes);
+    }
+    #[test]
+    fn metadata_only_updates_untouched_new_imports() {
+        use crate::import_metadata::Info;
+        let t = fixture();
+        let source = t.path().join("paper.pdf");
+        fs::write(&source, b"%PDF-1.7\nnew").unwrap();
+        let (id, first) = import_with_metadata(t.path(), &source, |_, _| {}).unwrap();
+        let first = first.unwrap();
+        assert!(first
+            .apply(
+                t.path(),
+                Info {
+                    title: "A title".into(),
+                    authors: "A. Curie".into(),
+                    year: "2026".into()
+                }
+            )
+            .unwrap());
+        let paper = papers(t.path()).unwrap().remove(0);
+        assert_eq!(
+            (
+                paper.title.as_str(),
+                paper.authors.as_str(),
+                paper.year.as_str()
+            ),
+            ("A title", "A. Curie", "2026")
+        );
+        assert!(!first
+            .apply(
+                t.path(),
+                Info {
+                    title: "overwrite".into(),
+                    ..Info::default()
+                }
+            )
+            .unwrap());
+        let (same, second) = import_with_metadata(t.path(), &source, |_, _| {}).unwrap();
+        assert_eq!(id, same);
+        assert!(second.is_none());
+        fs::write(&source, b"%PDF-1.7\nother").unwrap();
+        let (other, pending) = import_with_metadata(t.path(), &source, |_, _| {}).unwrap();
+        db(t.path())
+            .unwrap()
+            .execute(
+                "UPDATE papers SET title='hand entered' WHERE id=?1",
+                [&other],
+            )
+            .unwrap();
+        assert!(!pending
+            .unwrap()
+            .apply(
+                t.path(),
+                Info {
+                    title: "overwrite".into(),
+                    ..Info::default()
+                }
+            )
+            .unwrap());
     }
     #[test]
     fn rejects_non_pdf_without_db_record() {

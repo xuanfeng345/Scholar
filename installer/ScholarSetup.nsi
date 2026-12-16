@@ -70,7 +70,7 @@ Section "安装 Scholar"
   !else
     StrCpy $R9 "$EXEDIR"
   !endif
-  DetailPrint "准备程序、本机翻译和高级排版组件…"
+  DetailPrint "准备程序、轻量翻译和高级排版组件…"
   StrCpy $R8 "$SYSDIR\WindowsPowerShell\v1.0\powershell.exe"
   IfFileExists "$WINDIR\Sysnative\WindowsPowerShell\v1.0\powershell.exe" 0 +2
     StrCpy $R8 "$WINDIR\Sysnative\WindowsPowerShell\v1.0\powershell.exe"

@@ -16,6 +16,8 @@ import { compactText } from "../bilingual";
 import { useTouchPdfSelection } from "./useTouchPdfSelection";
 
 export interface PdfAnchor {
+  source_text?: string;
+  target_text?: string;
   id: string;
   page: number;
   source: Quad[];
@@ -66,7 +68,17 @@ export function revealPdfRegion(
     top < 16 ||
     (bottom > scroller.clientHeight - 16 && top > scroller.clientHeight * 0.25)
   ) {
-    scroller.scrollTop += top - Math.min(96, scroller.clientHeight * 0.2);
+    // Keep even a last-line citation on its own page. Scrolling that line
+    // to the top would make PDF.js report the next page as the active one.
+    const height = scroller.clientHeight;
+    const inset = focus
+      ? Math.max(16, (height - (bottom - top)) * 0.42)
+      : Math.min(96, height * 0.2);
+    const offset = Math.max(
+      0,
+      Math.min(region[1] - inset, view.height - height),
+    );
+    scroller.scrollTop += view.top - frame.top + offset;
   }
 }
 
@@ -86,7 +98,10 @@ export function pdfSelectionPoints(range: Range) {
 
 export interface PdfArtifact {
   advanced?: boolean;
-  academic_terms?: boolean;
+  updated_academic_terms?: boolean;
+  layout_model?: string;
+  preserved_numbers?: number;
+  incomplete?: number;
   paged_alignment?: boolean;
   target_lang?: string;
   manual_revision?: { base: string; previous: string };
@@ -150,7 +165,6 @@ interface Props {
   scale: string;
   precision: PdfPrecision;
   onScroll: (page: number, fraction: number) => void;
-  onScrollInput: () => void;
   onAnchor: (anchor: PdfAnchor | null, reveal: boolean) => void;
 }
 
@@ -269,9 +283,13 @@ export function TranslatedPdf(props: Props) {
       });
       bus.on("pagerendered", paint);
       bus.on("scalechanging", () => requestAnimationFrame(paint));
+      let lastScrollTop: number | undefined;
       bus.on(
         "updateviewarea",
         ({ location }: { location: { pageNumber: number } }) => {
+          // Renders can report the same position again without a user scroll.
+          if (box.scrollTop === lastScrollTop) return;
+          lastScrollTop = box.scrollTop;
           if (
             target.current !== null &&
             Math.abs(target.current - box.scrollTop) < 2
@@ -369,8 +387,6 @@ export function TranslatedPdf(props: Props) {
       <div
         className="pdf-container translated-pdf-container"
         ref={container}
-        onWheel={props.onScrollInput}
-        onPointerDown={props.onScrollInput}
         onPointerMove={move}
         onPointerLeave={() => {
           hover.current = null;

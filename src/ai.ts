@@ -64,9 +64,9 @@ export function modelDestination(provider: Provider): string {
   if (isManagedTranslation(provider)) return "本机离线翻译";
   switch (provider.transport) {
     case "codex":
-      return "本机已登录的 Codex";
+      return "ChatGPT（通过 Codex）";
     case "claude_code":
-      return "本机已登录的 Claude Code";
+      return "Claude（通过 Claude Code）";
     case "dsh":
       return "DSH → DeepSeek API";
     case "antigravity":

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { ModelSettings } from "./ModelSettings";
+import { LocalModels } from "./LocalModels";
 import { WindowChrome } from "./WindowChrome";
 import type { ZoteroConnection, ZoteroSnapshot } from "../zotero";
 import "./first-run.css";
@@ -17,7 +18,7 @@ const headings = [
   "选择你的阅读外观",
   "确认本地文献库",
   "连接 Zotero",
-  "用模型发现论文",
+  "连接你的 AI 服务",
   "试试双 PDF 阅读",
 ];
 const descriptions = [
@@ -25,7 +26,7 @@ const descriptions = [
   "选择一个适合长时间阅读的主题。你随时可以在设置中更改。",
   "论文、批注和译文保存在下列目录，可离线访问。",
   "通过 Zotero 的本机接口读取文献与分类。",
-  "可选。连接模型可辅助论文检索与问答。本机翻译可直接离线使用。",
+  "联网检索和问答使用你的账号或 API。离线翻译只需下载语言包，均可稍后设置。",
   "点一下下面的示例句，另一侧会同步高亮。打开译文 PDF 后，也可以拖动分隔线调整阅读比例。",
 ];
 
@@ -59,6 +60,7 @@ export function FirstRun({
   onTheme: (theme: Theme) => void;
   onFinish: (discover: boolean) => void;
 }) {
+  const [localTab, setLocalTab] = useState(false);
   const [step, setStep] = useState(initialStep);
   const [finished, setFinished] = useState(false);
   const [error, setError] = useState("");
@@ -230,7 +232,21 @@ export function FirstRun({
               )}
               {step === 4 && (
                 <div className="setup-model">
-                  <ModelSettings forSearch />
+                  <div className="setup-model-tabs">
+                    <button
+                      aria-pressed={!localTab}
+                      onClick={() => setLocalTab(false)}
+                    >
+                      模型连接
+                    </button>
+                    <button
+                      aria-pressed={localTab}
+                      onClick={() => setLocalTab(true)}
+                    >
+                      离线翻译
+                    </button>
+                  </div>
+                  {localTab ? <LocalModels /> : <ModelSettings forSearch />}
                 </div>
               )}
               {step === 5 && (

@@ -6,6 +6,7 @@ import {
   type MouseEvent,
   type CSSProperties,
 } from "react";
+import { localModels, bytesLabel, type LocalCatalog } from "./localModels";
 import { rememberSidebar, sidebarPreference } from "./readingPreferences";
 import { invoke, convertFileSrc } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -30,6 +31,7 @@ import {
 } from "./components/BilingualReader";
 import { ReadingSidebar } from "./components/ReadingSidebar";
 import { QuestionPanel } from "./components/QuestionPanel";
+import { EvidenceDialog } from "./components/EvidenceDialog";
 import { PdfRevisionDialog } from "./components/PdfRevisionDialog";
 import {
   TranslatedPdf,
@@ -77,6 +79,39 @@ interface TranslationLanguage {
   label: string;
   installed: boolean;
 }
+interface LayoutProgress {
+  job: string;
+  model: string;
+  stage: string;
+  percent?: number;
+  done?: number;
+  total?: number;
+}
+const stages: Record<string, string> = {
+  loading_model: "加载翻译语言包",
+  loading_layout: "加载排版引擎",
+  validating: "核对译文 PDF",
+  "Parse PDF and Create Intermediate Representation": "解析原文",
+  DetectScannedFile: "检测扫描页",
+  "Parse Page Layout": "识别版面",
+  "Parse Table": "识别表格",
+  "Parse Paragraphs": "划分段落",
+  "Parse Formulas and Styles": "识别公式与样式",
+  "Translate Paragraphs": "翻译段落",
+  Typesetting: "重排译文",
+  "Add Fonts": "嵌入字体",
+  "Generate drawing instructions": "合成页面",
+  "Subset font": "精简字体",
+  "Save PDF": "保存译文",
+};
+function layoutStatus(progress: LayoutProgress) {
+  const label = stages[progress.stage] ?? "生成译文 PDF";
+  const count =
+    progress.total && progress.done !== undefined
+      ? " " + progress.done + " / " + progress.total
+      : "";
+  return progress.model + " · " + label + count;
+}
 const defaultPdfLayout = {
   mode: "horizontal" as PdfMode,
   driver: "original",
@@ -104,6 +139,7 @@ function pdfLayout(id: string) {
 interface Props {
   onDiscover: (topic: string, web: boolean) => void;
   onModelSettings: () => void;
+  onLocalSettings: () => void;
   onAiDirty: (dirty: boolean) => void;
   onOpenAi: () => void;
   canLeaveAi: () => Promise<boolean>;
@@ -129,6 +165,7 @@ const colors: Record<string, string> = {
 export function Reader({
   onDiscover,
   onModelSettings,
+  onLocalSettings,
   onAiDirty,
   onOpenAi,
   canLeaveAi,
@@ -213,36 +250,69 @@ export function Reader({
   const [generateAfterTranslation, setGenerateAfterTranslation] =
     useState(false);
   const [layout, setLayout] = useState(() => pdfLayout(paper.id));
+  const [catalog, setCatalog] = useState<LocalCatalog | null>(null);
+  const [progressInfo, setProgressInfo] = useState<LayoutProgress | null>(null);
   const [languages, setLanguages] = useState<TranslationLanguage[]>([]);
   const refreshLanguages = () =>
     invoke<TranslationLanguage[]>("translation_languages")
       .then(setLanguages)
       .catch(() => {});
   useEffect(() => {
-    if (dual) void refreshLanguages();
+    if (!dual) return;
+    let current = true;
+    const refresh = () => {
+      void refreshLanguages();
+      void localModels()
+        .then((data) => {
+          if (current) setCatalog(data);
+        })
+        .catch(() => {});
+    };
+    refresh();
+    window.addEventListener("scholar:model-settings", refresh);
+    const sub = listen("scholar:model-finished", refresh);
+    return () => {
+      current = false;
+      window.removeEventListener("scholar:model-settings", refresh);
+      void sub.then((stop) => stop()).catch(() => {});
+    };
   }, [dual]);
   const targetLanguage = languages.find(
     ({ code }) => code === layout.targetLang,
   );
   const extraLanguage = layout.targetLang !== defaultTarget;
-  const needsLanguage = extraLanguage && targetLanguage?.installed === false;
+  const needsLanguage = targetLanguage?.installed === false;
   const [artifact, setArtifact] = useState<PdfArtifact | null>(null);
   const [chosenPdfAnchor, setChosenPdfAnchor] = useState<PdfAnchor | null>(
     null,
   );
+  const [proof, setProof] = useState<PdfAnchor | null>(null);
   const [editingPdfAnchor, setEditingPdfAnchor] = useState<PdfAnchor | null>(
     null,
   );
+  const languagePack = catalog?.models.find(
+    (m) => m.code === layout.targetLang,
+  );
+  const missingLayout = languagePack?.runtime === false;
+  const currentLayout =
+    artifact?.paged_alignment &&
+    (extraLanguage || artifact.layout_model === "Firefox");
+  const retryLayout =
+    currentLayout && !!artifact?.incomplete && !artifact.manual_revision;
   const [advancedJob, setAdvancedJob] = useState<string | null>(null);
   useEffect(() => {
     if (!advancedJob) return;
-    const subscription = listen<string>(
-      "scholar:layout-ready",
+    let alive = true;
+    const subscription = listen<LayoutProgress>(
+      "scholar:layout-progress",
       ({ payload }) => {
-        if (payload === advancedJob) setArtifactStatus("正在生成译文 PDF…");
+        if (!alive || payload.job !== advancedJob) return;
+        setProgressInfo(payload);
+        setArtifactStatus(layoutStatus(payload));
       },
     );
     return () => {
+      alive = false;
       void subscription.then((unlisten) => unlisten()).catch(() => {});
     };
   }, [advancedJob]);
@@ -339,32 +409,6 @@ export function Reader({
   );
   const bilingualNavigation = useRef<BilingualNavigation>(null);
   const pdfSyncTarget = useRef<number | null>(null);
-  const pdfFollow = useRef<ReturnType<typeof setTimeout> | undefined>(
-    undefined,
-  );
-  const cancelPdfFollow = () => clearTimeout(pdfFollow.current);
-  const queuePdfFollow = (
-    from: "source" | "target",
-    index: number,
-    fraction: number,
-  ) => {
-    cancelPdfFollow();
-    pdfFollow.current = setTimeout(() => {
-      const { dual, layout } = dualState.current;
-      if (
-        !dual ||
-        !layout.sync ||
-        !["horizontal", "vertical"].includes(layout.mode)
-      )
-        return;
-      if (from === "source") translationPdf.current?.follow(index, fraction);
-      else followBilingualPage(index, fraction);
-    }, 160);
-  };
-  useEffect(
-    () => cancelPdfFollow,
-    [paper.id, paired, layout.sync, layout.driver, artifact?.token],
-  );
   const [assistantMode, setAssistantMode] = useState<"translate" | "question">(
     "translate",
   );
@@ -766,8 +810,9 @@ export function Reader({
               const offset =
                 scroller.getBoundingClientRect().top -
                 sourcePage.getBoundingClientRect().top;
-              queuePdfFollow(
-                "source",
+              // PDF.js already coalesces scroll events per animation frame.
+              // Each pane ignores its own programmatic scroll destination.
+              translationPdf.current.follow(
                 loc.pageNumber - 1,
                 Math.max(
                   0,
@@ -1076,18 +1121,15 @@ export function Reader({
     evidence.current = [source];
     const item = instance.current;
     if (item) {
-      const q = source.quads[0];
-      item.viewer.scrollPageIntoView({
-        pageNumber: source.page + 1,
-        destArray: [
-          null,
-          { name: "XYZ" },
-          q?.[0] ?? null,
-          q?.[3] ?? null,
-          null,
-        ],
-        ignoreDestinationZoom: true,
-      });
+      const view = item.viewer.getPageView(source.page);
+      const box = container.current;
+      const region =
+        view?.viewport && pdfRegionBounds(source.quads, view.viewport);
+      if (region && view.div.isConnected && box?.clientHeight) {
+        revealPdfRegion(box, view.div, region, true);
+      } else {
+        item.viewer.currentPageNumber = source.page + 1;
+      }
       if (bilingualNavigation.current && container.current)
         pdfSyncTarget.current = container.current.scrollTop;
       requestAnimationFrame(() => paintRef.current(false));
@@ -1189,10 +1231,16 @@ export function Reader({
     const allowDownload =
       advanced &&
       languages.some(
-        ({ code, installed }) =>
-          code === targetLang && !installed && code !== defaultTarget,
+        ({ code, installed }) => code === targetLang && !installed,
       );
-    setArtifactStatus(allowDownload ? "正在下载语言包，完成后将自动排版…" : "");
+    setProgressInfo(null);
+    setArtifactStatus(
+      allowDownload
+        ? "正在下载语言包，完成后将自动排版…"
+        : job
+          ? "正在加载离线翻译语言包…"
+          : "",
+    );
     try {
       if (generate && !advanced) await prepareMapping();
       const result = job
@@ -1228,11 +1276,7 @@ export function Reader({
         }
       } else if (!advanced) {
         setArtifact(null);
-        setArtifactStatus(
-          targetLang === defaultTarget
-            ? "全文翻译完成后，可使用本地译文生成 PDF。"
-            : "",
-        );
+        setArtifactStatus("");
       }
     } catch (error) {
       if (mappingAlive.current) setArtifactStatus(String(error));
@@ -1241,6 +1285,7 @@ export function Reader({
       if (mappingAlive.current) {
         if (job) {
           setAdvancedJob(null);
+          setProgressInfo(null);
           void refreshLanguages();
         }
         setBuildingPdf(false);
@@ -1253,7 +1298,6 @@ export function Reader({
     from: "source" | "target",
   ) => {
     if (!reveal && pinnedPdfLink.current) return;
-    if (reveal) cancelPdfFollow();
     pinnedPdfLink.current = reveal && !!anchor;
     if (reveal) {
       const parent =
@@ -1382,7 +1426,6 @@ export function Reader({
     if (!view?.viewport) return;
     const region = pdfRegionBounds(focus.quads, view.viewport);
     if (!region) return;
-    cancelPdfFollow();
     const width = region[2] - region[0];
     if (width > view.viewport.width * 0.18 && width < box.clientWidth * 0.72) {
       viewer.currentScale = Math.max(
@@ -1392,7 +1435,6 @@ export function Reader({
     }
     requestAnimationFrame(() => {
       if (!view.div.isConnected) return;
-      cancelPdfFollow();
       const resized = pdfRegionBounds(focus.quads, view.viewport);
       if (resized) revealPdfRegion(box, view.div, resized, true);
       pdfSyncTarget.current = box.scrollTop;
@@ -1409,8 +1451,7 @@ export function Reader({
       setPage(index + 1);
       callbacks.current.onPage(index);
     }
-    if (layout.sync && layout.mode !== "translated")
-      queuePdfFollow("target", index, fraction);
+    if (layout.sync && paired) followBilingualPage(index, fraction);
   };
   const exportPdf = async (mode: "translated" | "horizontal" | "vertical") => {
     if (!artifact) return;
@@ -1609,7 +1650,6 @@ export function Reader({
   const go = (value: string) => {
     const n = Number(value);
     if (!Number.isInteger(n) || n < 1 || n > count) return;
-    cancelPdfFollow();
     if (
       dual &&
       (layout.mode === "translated" ||
@@ -1985,20 +2025,22 @@ export function Reader({
               languages.map(({ code, label, installed }) => (
                 <option key={code} value={code}>
                   {label}
-                  {code !== defaultTarget && !installed ? "（需下载）" : ""}
+                  {!installed ? "（需下载）" : ""}
                 </option>
               ))
             ) : (
               <option value={layout.targetLang}>译文语言</option>
             )}
           </select>
-          {!extraLanguage && (
-            <button disabled={buildingPdf} onClick={() => void loadPdf(true)}>
-              {buildingPdf
-                ? "正在处理…"
-                : artifact
-                  ? "更新译文 PDF"
-                  : "生成译文 PDF"}
+          {!advancedJob && (
+            <button
+              className="dual-model"
+              onClick={onLocalSettings}
+              disabled={buildingPdf}
+              title="管理离线翻译语言包"
+            >
+              <Icon name="translate" size={16} />
+              {missingLayout ? "安装翻译组件" : "语言包"}
             </button>
           )}
           {advancedJob ? (
@@ -2012,36 +2054,53 @@ export function Reader({
               取消高级排版
             </button>
           ) : (
-            <button
-              disabled={
-                buildingPdf ||
-                (artifact?.paged_alignment && (extraLanguage || artifact.academic_terms))
-              }
-              title="用本机翻译与 BabelDOC 生成独立译文 PDF"
-              onClick={() => void loadPdf(true, true, true)}
-            >
-              {needsLanguage
-                ? "下载语言包并排版"
-                : artifact?.advanced && !extraLanguage && !artifact.academic_terms
-                  ? "更新术语译文"
-                  : "高级排版"}
-            </button>
-          )}
-          {!extraLanguage &&
-            (!artifact ||
-              artifact.advanced ||
-              artifact.submitted < artifact.total) && (
+            !missingLayout &&
+            (!currentLayout || retryLayout) && (
               <button
                 disabled={buildingPdf}
-                onClick={() => {
-                  setGenerateAfterTranslation(true);
-                  setDual(false);
-                  setBilingual(true);
-                }}
+                className="primary"
+                title="用离线翻译和 BabelDOC 生成独立译文 PDF"
+                onClick={() => void loadPdf(true, true, true)}
               >
-                翻译并生成 PDF
+                {needsLanguage
+                  ? "下载" +
+                    (languagePack
+                      ? " " + bytesLabel(languagePack.bytes) + " "
+                      : "语言包") +
+                    "并排版"
+                  : retryLayout
+                    ? "重试未译段落"
+                    : artifact?.advanced
+                      ? "更新高级排版"
+                      : "高级排版"}
               </button>
-            )}
+            )
+          )}
+          {!artifact && !advancedJob && !missingLayout && (
+            <>
+              {" "}
+              {!extraLanguage && translationLinks.length > 0 && (
+                <button
+                  disabled={buildingPdf}
+                  onClick={() => void loadPdf(true)}
+                >
+                  {buildingPdf ? "正在处理…" : "用已有译文生成 PDF"}
+                </button>
+              )}
+              {!extraLanguage && (
+                <button
+                  disabled={buildingPdf}
+                  onClick={() => {
+                    setGenerateAfterTranslation(true);
+                    setDual(false);
+                    setBilingual(true);
+                  }}
+                >
+                  翻译并生成 PDF
+                </button>
+              )}
+            </>
+          )}
           {paired && (
             <>
               <select
@@ -2122,32 +2181,18 @@ export function Reader({
               <option value="1.5">译文 150%</option>
             </select>
           )}
-          {artifact && (
-            <button onClick={() => void exportPdf("translated")}>
-              导出译文 PDF
-            </button>
-          )}
-          {paired && (
+          {(paired || translatedOnly) && artifact?.paged_alignment && (
             <button
-              onClick={() =>
-                void exportPdf(
-                  layout.mode === "vertical" ? "vertical" : "horizontal",
-                )
+              title={
+                chosenPdfAnchor?.source_text
+                  ? "查看当前段落的原译文和百分比"
+                  : "先点选一段有对应关系的正文"
               }
+              disabled={!chosenPdfAnchor?.source_text || buildingPdf}
+              onClick={() => setProof(chosenPdfAnchor)}
             >
-              导出对照 PDF
+              核对原文
             </button>
-          )}
-          {artifact?.advanced && (
-            <span>
-              {!artifact.paged_alignment
-                ? "高级排版 · 按页联动"
-                : alignmentReport?.revision !== artifact.revision
-                  ? "高级排版 · 正在准备双向定位"
-                  : alignmentReport.ready
-                    ? "高级排版 · 双向定位按页加载"
-                    : "高级排版 · 暂时仅按页联动"}
-            </span>
           )}
           {(paired || translatedOnly) && (
             <button
@@ -2175,8 +2220,111 @@ export function Reader({
                 ` · ${artifact.total - artifact.submitted} 段缺少可写入的译文`}
             </span>
           )}
+          {artifact && !advancedJob && (
+            <details
+              className="dual-more"
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget))
+                  event.currentTarget.open = false;
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") event.currentTarget.open = false;
+              }}
+            >
+              <summary>导出与更多</summary>
+              <div
+                onClick={(event) => {
+                  if (event.target instanceof HTMLButtonElement)
+                    event.currentTarget.parentElement?.removeAttribute("open");
+                }}
+              >
+                {artifact && (
+                  <button onClick={() => void exportPdf("translated")}>
+                    导出译文 PDF
+                  </button>
+                )}
+                {paired && (
+                  <button
+                    onClick={() =>
+                      void exportPdf(
+                        layout.mode === "vertical" ? "vertical" : "horizontal",
+                      )
+                    }
+                  >
+                    导出对照 PDF
+                  </button>
+                )}
+
+                {!extraLanguage && (
+                  <button
+                    disabled={buildingPdf}
+                    onClick={() => void loadPdf(true)}
+                  >
+                    {buildingPdf
+                      ? "正在处理…"
+                      : artifact
+                        ? "更新译文 PDF"
+                        : "生成译文 PDF"}
+                  </button>
+                )}
+                {!extraLanguage &&
+                  (!artifact ||
+                    artifact.advanced ||
+                    artifact.submitted < artifact.total) && (
+                    <button
+                      disabled={buildingPdf}
+                      onClick={() => {
+                        setGenerateAfterTranslation(true);
+                        setDual(false);
+                        setBilingual(true);
+                      }}
+                    >
+                      翻译并生成 PDF
+                    </button>
+                  )}
+              </div>
+            </details>
+          )}
+          {artifact?.advanced && !advancedJob && (
+            <span className="alignment-state">
+              {!artifact.paged_alignment
+                ? "按页联动"
+                : alignmentReport?.revision !== artifact.revision
+                  ? "准备定位…"
+                  : alignmentReport.ready
+                    ? "段落联动"
+                    : "按页联动"}
+              {!!artifact.incomplete &&
+                " · " + artifact.incomplete + " 段未译，已保留原文"}
+              {!!artifact.preserved_numbers &&
+                " · " +
+                  artifact.preserved_numbers +
+                  " 处数字需核对，已保留原文"}
+            </span>
+          )}
+          {advancedJob && (
+            <progress
+              className="layout-progress"
+              aria-label="高级排版进度"
+              value={progressInfo?.percent}
+              max={100}
+            />
+          )}
           {artifactStatus && <span role="status">{artifactStatus}</span>}
         </div>
+      )}
+      {artifact && proof && (
+        <EvidenceDialog
+          key={artifact.revision + proof.id}
+          artifact={artifact}
+          paperId={paper.id}
+          anchor={proof}
+          onClose={() => setProof(null)}
+          onEdit={() => {
+            setProof(null);
+            setEditingPdfAnchor(proof);
+          }}
+        />
       )}
       {artifact && editingPdfAnchor && (
         <PdfRevisionDialog
@@ -2253,11 +2401,7 @@ export function Reader({
           <div
             className="pdf-container"
             ref={container}
-            onPointerDown={() => {
-              cancelPdfFollow();
-              setSelection([]);
-            }}
-            onWheel={cancelPdfFollow}
+            onPointerDown={() => setSelection([])}
             onMouseUp={(event) => {
               if (event.button !== 0 || sourceInput.touch()) return;
               const sel = getSelection();
@@ -2591,7 +2735,6 @@ export function Reader({
             scale={layout.scale}
             precision={artifact.advanced ? "paragraph" : layout.precision}
             onScroll={followTranslated}
-            onScrollInput={cancelPdfFollow}
             onAnchor={(anchor, reveal) =>
               highlightPdf(anchor, reveal, "target")
             }
@@ -2599,6 +2742,7 @@ export function Reader({
         )}
         {bilingual && (
           <BilingualReader
+            onLocalSettings={onLocalSettings}
             navigation={bilingualNavigation}
             paperId={paper.id}
             pageCount={count}

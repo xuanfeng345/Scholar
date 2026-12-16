@@ -11,12 +11,52 @@ sys.stdout.reconfigure(encoding='utf-8')
 def send(message):
     print(json.dumps(message, ensure_ascii=False), flush=True)
 
+def bibliographic_info(document):
+    import re
+    metadata = document.metadata or {}
+
+    def clean(name, limit):
+        value = " ".join((metadata.get(name) or "").split())
+        if not value or len(value.encode("utf-8")) > limit:
+            return ""
+        if any(ord(c) < 32 or c in "\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069" for c in value):
+            return ""
+        return value
+
+    title = clean("title", 768)
+    if (len(title) < 4 or re.search(r"(?i)^(?:untitled|无标题|microsoft (?:word|powerpoint)|template|document\d*$)|\.(?:docx?|pdf|tex)$", title)):
+        title = ""
+    authors = clean("author", 1536)
+    if authors.casefold() in {"admin", "administrator", "user", "unknown", "anonymous", "author", "windows"}:
+        authors = ""
+    year = ""
+    # CreationDate often means a later print or download. Only use an
+    # explicit modern arXiv submission identifier from the title page.
+    if document.page_count:
+        try:
+            page = document[0].get_text()[:16000]
+            match = re.search(r"(?m)^\s*arXiv:\s*(\d{2})(?:0[1-9]|1[0-2])\.\d{4,5}(?:v\d+)?\s+\[[^]\r\n]{1,50}\]", page)
+            if match:
+                year = "20" + match[1]
+        except Exception:
+            pass
+    return {"title":title, "authors":authors, "year":year}
+
+
 def main():
     import pymupdf
+    # MuPDF diagnostics must not be mixed into the JSONL response.
+    pymupdf.set_messages(stream=sys.stderr)
+    pymupdf.set_log(stream=sys.stderr)
     line = sys.stdin.readline(16385)
     if len(line) > 16384:
         raise ValueError('Request exceeds limit')
     request = json.loads(line)
+    if request.get("protocol_version") == 1 and request.get("method") == "metadata":
+        with pymupdf.open(request["path"]) as document:
+            if not document.needs_pass:
+                send(bibliographic_info(document))
+        return
     if request.get('protocol_version') == 1 and request.get('method') == 'pdf_artifact':
         from translated_pdf import run
         send({'type': 'artifact', 'data': run(request['manifest'])})

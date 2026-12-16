@@ -33,6 +33,7 @@ interface Props {
   links: TranslationLink[];
   mappingStatus: string;
   onPrepare: () => void;
+  onLocalSettings: () => void;
   onRefresh: () => Promise<void>;
   generatePdf: boolean;
   onGeneratePdf: () => Promise<void>;
@@ -58,6 +59,7 @@ export function BilingualReader({
   links,
   mappingStatus,
   onPrepare,
+  onLocalSettings,
   onRefresh,
   generatePdf,
   onGeneratePdf,
@@ -428,9 +430,13 @@ export function BilingualReader({
           </button>
         )}
       </div>
-      {!provider && (
-        <p className="hint">请安装本机翻译组件，或使用 Windows 离线翻译版。</p>
-      )}
+      <button
+        className="switch-local"
+        disabled={busy}
+        onClick={onLocalSettings}
+      >
+        {provider ? "管理离线翻译语言包" : "下载英译简中语言包"}
+      </button>
       <div className="bilingual-progress" role="status">
         {index.complete && index.blocks.length
           ? `已译 ${busy ? (progress?.completed ?? completed) : completed} / ${index.blocks.length} 段`

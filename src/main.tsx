@@ -10,6 +10,7 @@ import "./zotero.css";
 import "./bilingual.css";
 import "./questions.css";
 import "./comfort.css";
+import "./models.css";
 createRoot(document.getElementById("root")!).render(
   <ErrorBoundary>
     <ConfirmationHost />

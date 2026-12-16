@@ -4,6 +4,7 @@ import { isFastTranslation, modelDestination, type PublicProvider } from "../ai"
 import type { PdfAnchor, PdfArtifact } from "./TranslatedPdf";
 import type { Quad } from "../types";
 import { PdfRevisionPreview } from "./PdfRevisionPreview";
+import { suggestedModel } from "../readingPreferences";
 
 interface Preview {
   draft_id: string;
@@ -112,7 +113,7 @@ export function PdfRevisionDialog({
       if (!alive.current) return;
       setProviders(list);
       setProviderId((current) => list.some((item) => item.id === current)
-        ? current : (list[0]?.id ?? ""));
+        ? current : suggestedModel(list, "question"));
     } catch (error) {
       if (alive.current) setError(String(error));
     }
@@ -222,7 +223,7 @@ export function PdfRevisionDialog({
           {reviewOpen && (
             <div className="pdf-revision-review">
               {providers === null && !error && <span role="status">正在读取模型…</span>}
-              {providers?.length === 0 && <span>请先在模型连接中添加可用模型。</span>}
+              {providers && !provider && <span>请先在模型连接中添加联网模型。</span>}
               {provider && (
                 <>
                   <div className="pdf-revision-review-controls">

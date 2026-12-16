@@ -13,6 +13,35 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PdfArtifactTests(unittest.TestCase):
+    def test_worker_diagnostics_do_not_contaminate_the_json_response(self):
+        script = ROOT / "sidecars/parser/scholar_parser.py"
+        command = """
+import pathlib
+import runpy
+import sys
+import types
+
+sys.path.insert(0, str(pathlib.Path(sys.argv[1]).parent))
+worker = types.ModuleType("translated_pdf")
+
+def render(manifest):
+    import pymupdf
+    pymupdf.message("font diagnostic")
+    return {"pages": 1}
+
+worker.run = render
+sys.modules[worker.__name__] = worker
+runpy.run_path(sys.argv[1], run_name="__main__")
+"""
+        request = {"protocol_version": 1, "method": "pdf_artifact", "manifest": "unused.json"}
+        result = subprocess.run(
+            [sys.executable, "-c", command, str(script)],
+            input=json.dumps(request) + "\n", encoding="utf-8", capture_output=True, timeout=30,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(json.loads(result.stdout), {"type": "artifact", "data": {"pages": 1}})
+        self.assertIn("font diagnostic", result.stderr)
+
     def call(self, directory, request):
         manifest = directory / "request.json"
         manifest.write_text(json.dumps(request, ensure_ascii=False), encoding="utf-8")
@@ -71,6 +100,29 @@ class PdfArtifactTests(unittest.TestCase):
                 self.assertEqual((document[0].rect.width, document[0].rect.height), (width, 2 * height + 22))
                 self.assertIn("这段译文来自缓存。", document[0].get_text())
                 self.assertIn("".join(text.split()), "".join(document[0].get_text().split()))
+
+    def test_read_only_inspection_allows_mixed_fonts_but_never_rewrites(self):
+        with tempfile.TemporaryDirectory() as path:
+            root = Path(path)
+            source = root / "mixed.pdf"
+            with pdf.open() as document:
+                page = document.new_page()
+                page.insert_text((70, 80), "Method", fontname="hebo")
+                page.insert_text((70, 96), "Success 87.5%", fontname="helv")
+                boxes = [list(page.search_for(t)[0] * ~page.transformation_matrix)
+                         for t in ("Method", "Success 87.5%")]
+                document.save(source)
+            original = source.read_bytes()
+            request = {"method": "revise", "path": str(source), "page": 0,
+                       "target": boxes, "read_only": True}
+            text = self.call(root, request)["text"]
+            self.assertIn("Method", text)
+            self.assertIn("87.5%", text)
+            self.assertEqual(original, source.read_bytes())
+            # Even a read_only flag must never bypass checks when text is supplied.
+            with self.assertRaises(AssertionError):
+                self.call(root, {**request, "text": "Edit", "output": str(root / "out.pdf")})
+            self.assertFalse((root / "out.pdf").exists())
 
     def test_revision_only_strokes_bold_text_and_uses_a_thin_stroke(self):
         for font, bold in [("helv", False), ("hebo", True)]:

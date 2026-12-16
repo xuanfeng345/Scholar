@@ -80,10 +80,47 @@ export function preferredProvider(task?: ModelTask): string {
     return "";
   }
 }
-export function rememberProvider(id: string): void {
+export function rememberProvider(id: string, task?: ModelTask): void {
   try {
     localStorage.setItem("scholar.reading.provider", id);
+    if (task) localStorage.setItem(`scholar.model.last.${task}`, id);
   } catch {
     /* optional */
   }
+}
+
+// Rank the initial selection only. Changing providers never dispatches a
+// request or retries an existing request against another service.
+export function suggestedModel(
+  providers: PublicProvider[],
+  task: ModelTask,
+): string {
+  const candidates = providers.filter(
+    (p) => !p.local && p.transport !== "mtranserver",
+  );
+  const pinned = taskProvider(task);
+  const recent = preferredProvider();
+  let last = "";
+  let tested: Record<string, boolean> = {};
+  try {
+    last = localStorage.getItem(`scholar.model.last.${task}`) ?? "";
+    tested =
+      JSON.parse(localStorage.getItem("scholar.model.tested") || "{}") ?? {};
+  } catch {
+    /* A missing or outdated preference never prevents manual selection. */
+  }
+  let best = "",
+    top = -1;
+  for (const p of candidates) {
+    const score =
+      Number(p.id === pinned) * 8 +
+      Number(p.id === last) * 4 +
+      Number(p.id === recent) * 2 +
+      Number(tested[p.id] === true);
+    if (score > top) {
+      best = p.id;
+      top = score;
+    }
+  }
+  return best;
 }

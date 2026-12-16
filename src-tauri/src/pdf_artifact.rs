@@ -1,3 +1,4 @@
+use crate::local_models::{self, Pack};
 use crate::{
     anchors::{self, compact, valid_quads},
     documents, parser_command,
@@ -32,6 +33,8 @@ pub struct Anchor {
     target_format: Vec<Vec<TypesetRun>>,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     source_text: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    target_text: String,
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -60,7 +63,13 @@ struct Manifest {
     #[serde(default)]
     paged_alignment: bool,
     #[serde(default)]
-    academic_terms: bool,
+    updated_academic_terms: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    layout_model: Option<String>,
+    #[serde(default)]
+    preserved_numbers: usize,
+    #[serde(default)]
+    incomplete: usize,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     target_lang: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -159,9 +168,23 @@ fn advanced_revision(sha: &str, version: u8, target: &str) -> String {
 
 fn newest_advanced_version(target: &str) -> u8 {
     if target == crate::mtran_runtime::DEFAULT_TARGET {
-        4
+        6
     } else {
         3
+    }
+}
+
+struct LayoutJob {
+    model: Pack,
+    app: AppHandle,
+    id: String,
+}
+impl LayoutJob {
+    fn stage(&self, stage: &str) {
+        let _ = self.app.emit(
+            "scholar:layout-progress",
+            json!({"job":self.id,"stage":stage,"model":self.model.name()}),
+        );
     }
 }
 
@@ -185,6 +208,20 @@ fn open(path: &Path, revision: String, submitted: usize) -> Result<Option<Opened
     }))
 }
 
+// Incomplete layouts are immutable, with their own capture and edit history.
+// A later, successful retry gets its normal cache key. It cannot replace a
+// reader's open PDF, previously aligned pages or handwritten corrections.
+fn partial_version(version: u8) -> u8 {
+    version + 100
+}
+
+fn check_partial(directory: &Path, id: &str, revision: &str) -> Result<()> {
+    if revisions::has_edits(directory, id, revision)? {
+        return Err("这份译文已有手动修订。请保留修订，或先撤销后再重试未译段落".into());
+    }
+    Ok(())
+}
+
 fn existing_advanced(
     root: &Path,
     paper: &store::Paper,
@@ -205,6 +242,22 @@ fn existing_advanced(
     Ok(None)
 }
 
+fn readable_advanced(
+    root: &Path,
+    paper: &store::Paper,
+    versions: &[u8],
+    target: &str,
+) -> Result<Option<Opened>> {
+    for &version in versions {
+        if let Some(opened) =
+            existing_advanced(root, paper, &[version, partial_version(version)], target)?
+        {
+            return Ok(Some(opened));
+        }
+    }
+    Ok(None)
+}
+
 fn current(
     root: &Path,
     id: &str,
@@ -213,10 +266,10 @@ fn current(
 ) -> Result<Option<Opened>> {
     let paper = paper(root, id)?;
     if !generate {
-        if let Some(opened) = existing_advanced(
+        if let Some(opened) = readable_advanced(
             root,
             &paper,
-            &[4, 3, 2, 1],
+            &[6, 5, 4, 3, 2, 1],
             crate::mtran_runtime::DEFAULT_TARGET,
         )? {
             return Ok(Some(opened));
@@ -340,7 +393,7 @@ pub async fn translated_pdf(
             return Err("此语言请通过高级排版生成译文".into());
         }
         return tauri::async_runtime::spawn_blocking(move || {
-            existing_advanced(&root, &paper(&root, &id)?, &[4, 3, 1], target)
+            readable_advanced(&root, &paper(&root, &id)?, &[4, 3, 1], target)
         })
         .await
         .map_err(err)?;
@@ -367,6 +420,7 @@ fn run_advanced_engine(
     work: &Path,
     source: &Path,
     engine: &(reqwest::Url, String),
+    run_info: &LayoutJob,
     target: &str,
     cancel: &tokio_util::sync::CancellationToken,
 ) -> Result<()> {
@@ -384,7 +438,7 @@ fn run_advanced_engine(
             .env("USERPROFILE", profile)
             .creation_flags(0x08000000);
     }
-    let child = command
+    let mut child = command
         .current_dir(work)
         .arg("-I")
         .arg("-B")
@@ -394,13 +448,38 @@ fn run_advanced_engine(
         .env("SCHOLAR_MTRAN_ENDPOINT", engine.0.as_str())
         .env("SCHOLAR_MTRAN_TOKEN", &engine.1)
         .env("SCHOLAR_MTRAN_TARGET", target)
+        // Keep layout analysis and translation from saturating the same CPU.
+        .env("OPENBLAS_NUM_THREADS", "1")
+        .env("MKL_NUM_THREADS", "1")
+        .env("OMP_NUM_THREADS", "1")
+        .env("RAYON_NUM_THREADS", "2")
         .env("HF_HUB_OFFLINE", "1")
         .stdin(Stdio::null())
-        .stdout(Stdio::null())
+        .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
         .map_err(|error| format!("无法启动本机 BabelDOC：{error}"))?;
-    wait_layout_worker(child, cancel, Duration::from_secs(30 * 60))
+    if let Some(stdout) = child.stdout.take() {
+        use std::io::{BufRead, BufReader};
+        let app = run_info.app.clone();
+        let job = run_info.id.clone();
+        let name = run_info.model.name();
+        std::thread::spawn(move || {
+            for line in BufReader::new(stdout)
+                .lines()
+                .map_while(std::result::Result::ok)
+            {
+                if let Some(s) = line.strip_prefix("SCHOLAR_PROGRESS ") {
+                    if let Ok((stage, percent, done, total)) =
+                        serde_json::from_str::<(String, f64, usize, usize)>(s)
+                    {
+                        let _=app.emit("scholar:layout-progress",json!({"job":job,"model":name,"stage":stage,"percent":percent,"done":done,"total":total}));
+                    }
+                }
+            }
+        });
+    }
+    wait_layout_worker(child, cancel, Duration::from_secs(1800))
 }
 
 fn wait_layout_worker(
@@ -450,6 +529,7 @@ fn build_advanced(
     executable: &Path,
     profile: &Path,
     engine: &(reqwest::Url, String),
+    run_info: &LayoutJob,
     target: &str,
     cancel: &tokio_util::sync::CancellationToken,
 ) -> Result<Option<Opened>> {
@@ -460,6 +540,8 @@ fn build_advanced(
     if let Some(existing) = existing_advanced(root, &original, &[version], target)? {
         return Ok(Some(existing));
     }
+    let partial = advanced_revision(&original.sha, partial_version(version), target);
+    check_partial(&directory, id, &partial)?;
     fs::create_dir_all(&directory).map_err(err)?;
     let work = tempfile::Builder::new()
         .prefix(".pdf2zh-")
@@ -469,15 +551,18 @@ fn build_advanced(
         .path()
         .join(format!("paper-{}.pdf", uuid::Uuid::new_v4()));
     fs::copy(store::paper_path(root, id)?, &source).map_err(err)?;
+    run_info.stage("loading_layout");
     run_advanced_engine(
         executable,
         profile,
         work.path(),
         &source,
         engine,
+        run_info,
         target,
         cancel,
     )?;
+    run_info.stage("validating");
     let translated = work.path().join("translated.pdf");
     if !translated.is_file() {
         return Err("高级排版未生成独立译文 PDF".into());
@@ -488,13 +573,30 @@ fn build_advanced(
     )?;
     let mut manifest: Manifest = serde_json::from_value(data).map_err(err)?;
     manifest.target_lang = Some(target.into());
-    manifest.academic_terms = version == 4;
+    manifest.updated_academic_terms = version >= 5;
+    manifest.layout_model = Some("Firefox".into());
+    let quality: serde_json::Value =
+        serde_json::from_slice(&fs::read(work.path().join("quality.json")).map_err(err)?)
+            .map_err(err)?;
+    manifest.preserved_numbers = quality["preserved"].as_u64().unwrap_or(0) as usize;
+    manifest.incomplete = quality["incomplete"].as_u64().unwrap_or(0) as usize;
     let capture = work.path().join("capture");
     manifest.paged_alignment = capture.is_dir();
     if cancel.is_cancelled() || paper(root, id)?.sha != original.sha {
         return Err("高级排版已取消或文献已变化".into());
     }
-    let revision = if !manifest.paged_alignment && version < 4 {
+    check_partial(&directory, id, &partial)?;
+    let revision = if manifest.incomplete > 0 {
+        if directory.join(format!("{partial}.json")).is_file()
+            && directory.join(format!("{partial}.pdf")).is_file()
+        {
+            return Err(format!(
+                "重试后仍有 {} 段未译，已保留此前的译本。已译段落可继续复用。",
+                manifest.incomplete
+            ));
+        }
+        partial
+    } else if !manifest.paged_alignment && version < 4 {
         let legacy = advanced_revision(&original.sha, 1, target);
         if let Some(existing) = revisions::open_saved(&directory, id, legacy.clone(), 0)? {
             return Ok(Some(existing));
@@ -549,6 +651,7 @@ pub async fn advanced_translated_pdf(
 ) -> Result<Option<Opened>> {
     let root = state.root.clone();
     let target = crate::mtran_runtime::target(target_lang.as_deref())?;
+    let model = Pack(target);
     let search_root = root.clone();
     let search_id = id.clone();
     if let Some(existing) = tauri::async_runtime::spawn_blocking(move || {
@@ -565,33 +668,36 @@ pub async fn advanced_translated_pdf(
         return Ok(Some(existing));
     }
     let (executable, profile) = layout_runtime(&root)?;
-    let client = reqwest::Client::builder()
-        .no_proxy()
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
-        .map_err(err)?;
     let cancel = state.ai.start(&job, &id, Some("advanced-pdf"))?;
+    let info = LayoutJob {
+        model,
+        app: app.clone(),
+        id: job.clone(),
+    };
     let result = async {
-        let preparation = cancel.clone();
-        let model_root = root.clone();
-        tauri::async_runtime::spawn_blocking(move || {
-            crate::mtran_runtime::prepare_target(&model_root, target, allow_download.unwrap_or(false), &preparation)
-        }).await.map_err(err)??;
-        let _ = app.emit("scholar:layout-ready", &job);
-        let (engine, language_process) = tokio::select! {
-            _ = cancel.cancelled() => return Err("高级排版已取消".into()),
-            engine = async {
-                if target == crate::mtran_runtime::DEFAULT_TARGET {
-                    Ok((crate::mtran_runtime::start(&client).await?, None))
-                } else {
-                    let engine = crate::mtran_runtime::start_language(&client, &root, target).await?;
-                    Ok::<_, String>((engine.endpoint(), Some(engine)))
-                }
-            } => engine?,
+        if !model.available(&root) {
+            if !allow_download.unwrap_or(false) {
+                return Err("请在设置中下载对应的翻译语言包".into());
+            }
+            local_models::install::transfer(&app, model, None, &job, cancel.clone()).await?;
+        }
+        info.stage("loading_model");
+        let lease = tokio::select! {
+            _=cancel.cancelled()=>return Err("高级排版已取消".into()),
+            output=local_models::acquire(model,&root)=>output?,
         };
+        let _ = app.emit("scholar:layout-ready", &job);
         tauri::async_runtime::spawn_blocking(move || {
-            let _language_process = language_process;
-            build_advanced(&root, &id, &executable, &profile, &engine, target, &cancel)
+            build_advanced(
+                &root,
+                &id,
+                &executable,
+                &profile,
+                &lease.endpoint,
+                &info,
+                target,
+                &cancel,
+            )
         })
         .await
         .map_err(err)?
@@ -621,7 +727,7 @@ fn read_alignment_page(root: &Path, id: &str, revision: &str, page: u32) -> Resu
             .map_err(err)?;
     let base = revisions::base_for(&manifest, id, revision)?;
     let target = crate::mtran_runtime::target(manifest.target_lang.as_deref())?;
-    let version = [4, 3, 2]
+    let version = [106, 103, 6, 5, 4, 3, 2]
         .into_iter()
         .find(|version| base == advanced_revision(&sha, *version, target))
         .ok_or("无效的高级排版版本")?;

@@ -48,7 +48,7 @@ def package(portable, layout, destination, mirror, qa, offline):
     size = 0
     components = []
     with ZipFile(portable) as source:
-        for group, label in (("Core", "Scholar 程序"), ("Translation", "本机英译简中")):
+        for group, label in (("Core", "Scholar 程序"), ("Translation", "轻量翻译组件")):
             filename = f"Scholar-{version}-x64-{group}.zip"
             artifact = destination / filename
             with ZipFile(artifact, "w", ZIP_DEFLATED, compresslevel=3) as archive:

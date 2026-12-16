@@ -3,8 +3,8 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { zstdDecompressSync } from "node:zlib";
 
-const [catalog, destination, target] = process.argv.slice(2);
-const origin = "https://firefox-settings-attachments.cdn.mozilla.net";
+const [catalog, destination, target, offlineFiles] = process.argv.slice(2);
+if (!offlineFiles) throw new Error("Missing verified model directory");
 const maxFileBytes = 64 * 1024 * 1024;
 const { data } = JSON.parse(await readFile(catalog, "utf8"));
 const files = new Map();
@@ -27,31 +27,6 @@ if (
 }
 
 await mkdir(destination, { recursive: true });
-async function download(location, size) {
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try {
-      const response = await fetch(`${origin}/${location}`, {
-        redirect: "error",
-        signal: AbortSignal.timeout(90_000),
-      });
-      if (!response.ok || !response.body)
-        throw new Error("Language model download failed");
-      let downloaded = 0;
-      const chunks = [];
-      for await (const chunk of response.body) {
-        downloaded += chunk.length;
-        if (downloaded > size) throw new Error("Unexpected model size");
-        chunks.push(chunk);
-      }
-      if (downloaded === size) return Buffer.concat(chunks, downloaded);
-      throw new Error("Incomplete language model");
-    } catch (error) {
-      if (attempt === 2) throw error;
-      await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)));
-    }
-  }
-}
-
 for (const {
   attachment,
   decompressedHash,
@@ -67,8 +42,8 @@ for (const {
   ) {
     throw new Error("Invalid translation model catalog record");
   }
-  const bytes = await download(location, size);
-  if (createHash("sha256").update(bytes).digest("hex") !== hash) {
+  const bytes = await readFile(join(offlineFiles, filename));
+  if (bytes.length !== size || createHash("sha256").update(bytes).digest("hex") !== hash) {
     throw new Error("Language model checksum mismatch");
   }
   const content = filename.endsWith(".zst")

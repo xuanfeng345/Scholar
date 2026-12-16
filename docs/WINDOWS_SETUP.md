@@ -1,6 +1,6 @@
 # Windows 安装与卸载
 
-双击安装器并选择一个可写的程序目录。安装器校验程序、本机英译简中和高级排版三个组件的 SHA-256 后安装。高级排版包含嵌入式 Python、BabelDOC、版面模型和字体。安装完成后，打开论文并使用「双 PDF → 高级排版」。需要 WebView2 时，安装器会调用经过签名验证的微软安装程序。
+双击安装器并选择一个可写的程序目录。安装器校验程序、轻量翻译运行时和高级排版三个组件的 SHA-256 后安装。高级排版包含嵌入式 Python、BabelDOC、版面模型和字体。首次使用从「设置 → 离线翻译」按需下载或导入[语言包](LOCAL_MODELS.md)，然后打开论文并使用「双 PDF → 高级排版」。需要 WebView2 时，安装器会调用经过签名验证的微软安装程序。
 
 开发预览的 `ScholarSetup.exe` 从同目录读取 Core、Translation 和 Layout 三个组件 ZIP。`ScholarSetup-Offline.exe` 内含三个组件。目标电脑已有 WebView2 时，可以全程离线安装。
 
@@ -11,7 +11,8 @@ Core 随包提供 Pi 模型 SDK，复用 Translation 组件中的 Node 22.19.0�
 ```powershell
 npm ci --ignore-scripts --prefix sidecars/pi-runtime
 node sidecars/pi-runtime/build.mjs .build/pi-engine
-python scripts/package-portable-translation.py --engine .build/mtranserver-5.4.6 --mpl .build/mozilla-translation-MPL-2.0.txt --output output/Scholar-Local-Translation-Windows-x64
+./scripts/prepare-local-translation.ps1 -RuntimeDirectory .build/mtranserver-5.7.1
+python scripts/package-portable-translation.py --engine .build/mtranserver-5.7.1 --mpl .build/mozilla-translation-MPL-2.0.txt --output output/Scholar-Local-Translation-Windows-x64
 ```
 
 公开发布时，用 `scripts/package-setup.py --mirror` 指定托管组件 ZIP 的 HTTPS 目录。发布目录需要有组件清单列出的三个 ZIP。发布前需要完成签名与使用实际服务器的验收。

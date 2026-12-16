@@ -10,13 +10,17 @@ import orjson
 from pyzstd import open as open_zstd
 
 
-def paragraph_lines(parts, formats=None):
+def paragraph_lines(parts, formats=None, rendered=None):
     """Coalesce the engine's glyph boxes into one hit region per rendered line."""
     lines = []
     for part in parts:
         line = part.get("pdf_line") or part.get("pdf_same_style_characters")
         glyphs = line.get("pdf_character", []) if line else [part.get("pdf_character")]
         for glyph in glyphs:
+            if rendered is not None and glyph and not glyph.get("vertical"):
+                # Typesetting's paragraph.unicode still has <b1> placeholders.
+                # Collect the actual printed characters, including formula runs.
+                rendered.append(glyph.get("char_unicode") or "")
             if not glyph or glyph.get("vertical") or not (glyph.get("char_unicode") or "").strip():
                 continue
             box = glyph.get("box") or {}
@@ -145,13 +149,14 @@ def write_alignment(capture, destination, language="zh-Hans"):
                 if (paragraph.get("unicode") or "").strip() == text.strip() or not alphabet.search(text):
                     continue
                 source = paragraph_lines(paragraph.get("pdf_paragraph_composition", []))
-                formats = []
-                target = paragraph_lines(counterpart.get("pdf_paragraph_composition", []), formats)
+                formats, glyphs = [], []
+                target = paragraph_lines(counterpart.get("pdf_paragraph_composition", []), formats, glyphs)
                 if source and target:
                     pages.setdefault(page, []).append({
                         "id": f"babel:{page}:{paragraph_id}", "page": page,
                         "source": source, "target": target, "target_format": formats,
                         "source_text": (paragraph.get("unicode") or "").strip(),
+                        "target_text": "".join(glyphs).strip(),
                     })
     if not matched:
         raise ValueError("No complete BabelDOC stage captures")

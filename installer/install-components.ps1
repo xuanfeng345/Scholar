@@ -108,6 +108,22 @@ try {
         throw '组件包内容不完整。'
     }
 
+    # Reuse the offline language pair from older installations.
+    $legacy = $install
+    foreach ($part in @('translation-engine','models','en_zh-Hans')) {
+        $legacy = Join-Path $legacy $part
+        if (!(Test-Path -LiteralPath $legacy)) { break }
+        $old = Get-Item -LiteralPath $legacy -Force
+        if (!$old.PSIsContainer -or ($old.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw '旧版模型目录异常，已停止升级。' }
+    }
+    if ((Split-Path -Leaf $legacy) -eq 'en_zh-Hans' -and (Test-Path -LiteralPath $legacy)) {
+        $saved = Join-Path $expanded 'translation-engine/models/en_zh-Hans'
+        [void][IO.Directory]::CreateDirectory($saved)
+        foreach ($entry in Get-ChildItem -LiteralPath $legacy -File) {
+            if (($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $entry.Extension -notin '.bin','.onnx','.json','.spm') { continue }
+            Copy-Item -LiteralPath $entry.FullName -Destination $saved
+        }
+    }
     $config.version | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $expanded 'ScholarManagedInstall.json') -Encoding UTF8
     if (!(Test-Path -LiteralPath $install)) {
         [IO.Directory]::Move($expanded, $install)
@@ -137,7 +153,7 @@ try {
             throw
         }
     }
-    Write-Output 'Scholar 程序、本机翻译和高级排版组件已安装。'
+    Write-Output 'Scholar 及翻译、排版组件已安装。可在「离线翻译」中下载语言包。'
 } catch {
     Write-Output $_.Exception.Message
     if ($ErrorLog) { $_ | Out-String | Set-Content -LiteralPath $ErrorLog -Encoding UTF8 -ErrorAction SilentlyContinue }

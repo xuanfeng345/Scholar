@@ -1,3 +1,4 @@
+use crate::local_models::Pack;
 use crate::store::{err, Result};
 use reqwest::{Client, Url};
 use serde::Serialize;
@@ -5,15 +6,13 @@ use std::{
     fs,
     path::{Path, PathBuf},
     process::{Child, Command, Stdio},
-    sync::OnceLock,
     time::{Duration, Instant},
 };
-use tokio::sync::Mutex;
 
 pub const MANAGED_ENDPOINT: &str = "http://127.0.0.1:49789/translate/batch";
 pub const PROVIDER_ID: &str = "scholar-local-translation";
 pub const DEFAULT_TARGET: &str = "zh-Hans";
-const TARGETS: &[(&str, &str)] = &[
+pub const TARGETS: &[(&str, &str)] = &[
     (DEFAULT_TARGET, "简体中文"),
     ("zh-Hant", "繁體中文"),
     ("ja", "日本語"),
@@ -48,16 +47,12 @@ pub fn translation_languages(state: tauri::State<'_, crate::AppState>) -> Vec<Tr
         .map(|&(code, label)| TranslationLanguage {
             code,
             label,
-            installed: if code == DEFAULT_TARGET {
-                available()
-            } else {
-                installed(&state.root, code)
-            },
+            installed: Pack(code).available(&state.root),
         })
         .collect()
 }
 
-fn directory() -> Result<PathBuf> {
+pub(crate) fn directory() -> Result<PathBuf> {
     let exe = std::env::current_exe().map_err(err)?;
     Ok(exe
         .parent()
@@ -70,9 +65,6 @@ fn complete(directory: &Path) -> bool {
         "node.exe",
         "node_modules/mtranserver/dist/main.js",
         "config/records.json",
-        "models/en_zh-Hans/model.onnx",
-        "models/en_zh-Hans/srcvocab.enzh.spm",
-        "models/en_zh-Hans/trgvocab.enzh.spm",
     ]
     .iter()
     .all(|file| {
@@ -83,16 +75,12 @@ fn complete(directory: &Path) -> bool {
     })
 }
 
-pub fn available() -> bool {
+pub fn runtime_available() -> bool {
     cfg!(all(windows, target_arch = "x86_64")) && directory().is_ok_and(|path| complete(&path))
 }
 
-fn language_models(root: &Path) -> PathBuf {
-    root.join("runtime/mtran-models")
-}
-
-fn installed(root: &Path, target: &str) -> bool {
-    let engine = language_models(root).join(format!("en_{target}"));
+pub fn has_pair(models: &Path, target: &str) -> bool {
+    let engine = models.join(format!("en_{target}"));
     ["model.onnx", "manifest.json"].iter().all(|file| {
         engine
             .join(file)
@@ -106,7 +94,10 @@ fn node_command(directory: &Path) -> Result<Command> {
     command
         .env_remove("NODE_OPTIONS")
         .env_remove("NODE_PATH")
+        .env_remove("MT_HY_MT3")
         .env("MT_CPU_ONLY", "true")
+        .env("MT_WORKERS_PER_LANGUAGE", "1")
+        .env("MT_WORKER_IDLE_TIMEOUT", "60")
         .env("MT_LOG_REQUESTS", "false")
         .current_dir(directory)
         .stdin(Stdio::null())
@@ -133,25 +124,24 @@ fn node_command(directory: &Path) -> Result<Command> {
     Ok(command)
 }
 
-pub fn prepare_target(
-    root: &Path,
+pub fn unpack(
     code: &'static str,
-    allow_download: bool,
+    offline: &Path,
+    models: &Path,
     cancel: &tokio_util::sync::CancellationToken,
 ) -> Result<()> {
-    let directory = directory()?;
-    if !complete(&directory) {
-        return Err("请先安装 Scholar 本机翻译组件".into());
-    }
-    if code == DEFAULT_TARGET || installed(root, code) {
-        return Ok(());
-    }
-    if !allow_download {
-        return Err("请选择下载此语言包后再生成译文".into());
-    }
-    let models = language_models(root);
-    fs::create_dir_all(&models).map_err(err)?;
-    let staging = tempfile::tempdir_in(&models).map_err(|_| "无法写入 Scholar 语言包目录")?;
+    fs::create_dir(models).map_err(err)?;
+    prepare_language(&directory()?, models, code, offline, cancel)
+}
+
+fn prepare_language(
+    directory: &Path,
+    models: &Path,
+    code: &str,
+    offline: &Path,
+    cancel: &tokio_util::sync::CancellationToken,
+) -> Result<()> {
+    let staging = tempfile::tempdir_in(models).map_err(|_| "无法写入 Scholar 语言包目录")?;
     let pair = format!("en_{code}");
     let staged_pair = staging.path().join(&pair);
     let worker = staging.path().join("download.mjs");
@@ -160,12 +150,13 @@ pub fn prepare_target(
         include_str!("../../sidecars/parser/mtran-language.mjs"),
     )
     .map_err(err)?;
-    let mut command = node_command(&directory)?;
+    let mut command = node_command(directory)?;
     command
         .arg(worker)
         .arg(directory.join("config/records.json"))
         .arg(&staged_pair)
         .arg(code);
+    command.arg(offline);
     crate::codex::collect(
         command,
         "",
@@ -180,7 +171,7 @@ pub fn prepare_target(
             "语言包未能下载或通过校验，请检查网络后重试".into()
         }
     })?;
-    let mut command = node_command(&directory)?;
+    let mut command = node_command(directory)?;
     command
         .arg(directory.join("node_modules/mtranserver/dist/main.js"))
         .args(["--offline", "--no-check-update", "--config-dir"])
@@ -215,7 +206,13 @@ pub fn prepare_target(
     if destination.is_dir() {
         fs::rename(&destination, staging.path().join("previous")).map_err(err)?;
     }
-    fs::rename(staged_pair, destination).map_err(err)
+    if let Err(error) = fs::rename(staged_pair, &destination) {
+        if staging.path().join("previous").exists() {
+            let _ = fs::rename(staging.path().join("previous"), &destination);
+        }
+        return Err(err(error));
+    }
+    Ok(())
 }
 
 pub(crate) struct Engine {
@@ -239,27 +236,32 @@ impl Drop for Engine {
     }
 }
 
-static ENGINE: OnceLock<Mutex<Option<Engine>>> = OnceLock::new();
-
-pub async fn start(client: &Client) -> Result<(Url, String)> {
-    let mut current = ENGINE.get_or_init(|| Mutex::new(None)).lock().await;
-    if let Some(engine) = current.as_mut() {
-        if engine.child.try_wait().map_err(err)?.is_none() {
-            return Ok(engine.endpoint());
-        }
+impl Engine {
+    pub fn spawn(mut command: Command, url: Url, token: String) -> Result<Self> {
+        let mut child = command.spawn().map_err(err)?;
+        #[cfg(windows)]
+        let job = match crate::child_job::attach(&child) {
+            Ok(job) => job,
+            Err(error) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(err(error));
+            }
+        };
+        Ok(Self {
+            child,
+            url,
+            token,
+            #[cfg(windows)]
+            _job: job,
+        })
     }
-    let model_dir = directory()?.join("models");
-    let engine = launch(client, &model_dir, DEFAULT_TARGET).await?;
-    let endpoint = engine.endpoint();
-    *current = Some(engine);
-    Ok(endpoint)
+    pub fn alive(&mut self) -> bool {
+        matches!(self.child.try_wait(), Ok(None))
+    }
 }
 
-pub(crate) async fn start_language(client: &Client, root: &Path, target: &str) -> Result<Engine> {
-    launch(client, &language_models(root), target).await
-}
-
-async fn launch(client: &Client, model_dir: &Path, target: &str) -> Result<Engine> {
+pub(crate) async fn launch(client: &Client, model_dir: &Path, target: &str) -> Result<Engine> {
     let directory = directory()?;
     let cli = directory.join("node_modules/mtranserver/dist/main.js");
     if !complete(&directory) {
@@ -292,22 +294,13 @@ async fn launch(client: &Client, model_dir: &Path, target: &str) -> Result<Engin
         .arg(directory.join("logs"))
         .env("MT_API_TOKEN", &token)
         .stdout(Stdio::null());
-    let mut child = command.spawn().map_err(err)?;
-    #[cfg(windows)]
-    let job = match crate::child_job::attach(&child) {
-        Ok(job) => job,
-        Err(error) => {
-            let _ = child.kill();
-            let _ = child.wait();
-            return Err(err(error));
-        }
-    };
     let url = Url::parse(&format!("http://127.0.0.1:{port}/translate/batch")).map_err(err)?;
+    let mut engine = Engine::spawn(command, url.clone(), token.clone())?;
     let health = url.join("/languages").map_err(err)?;
     // A fresh Windows install can spend several seconds scanning the bundled runtime.
-    let startup_deadline = Instant::now() + Duration::from_secs(60);
+    let startup_deadline = Instant::now() + Duration::from_secs(180);
     while Instant::now() < startup_deadline {
-        if child.try_wait().map_err(err)?.is_some() {
+        if !engine.alive() {
             break;
         }
         if client
@@ -320,32 +313,20 @@ async fn launch(client: &Client, model_dir: &Path, target: &str) -> Result<Engin
         {
             // The first inference prepares the optimized ONNX model on disk.
             // Publish the server only after a single request has finished it.
+            let body = serde_json::json!({"texts":["Hello."],"from":"en","to":target,"html":false});
             let warmup = client
                 .post(url.clone())
                 .bearer_auth(&token)
-                .timeout(Duration::from_secs(90))
-                .json(&serde_json::json!({
-                    "texts": ["The local translation engine is ready."],
-                    "from": "en", "to": target, "html": false,
-                }))
+                .timeout(Duration::from_secs(200))
+                .json(&body)
                 .send()
                 .await;
             if !warmup.is_ok_and(|response| response.status().is_success()) {
-                let _ = child.kill();
-                let _ = child.wait();
                 return Err("本机翻译模型初始化失败，请确认程序目录可写且模型文件完整。".into());
             }
-            return Ok(Engine {
-                child,
-                url: url.clone(),
-                token: token.clone(),
-                #[cfg(windows)]
-                _job: job,
-            });
+            return Ok(engine);
         }
         tokio::time::sleep(Duration::from_millis(125)).await;
     }
-    let _ = child.kill();
-    let _ = child.wait();
     Err("本机快速翻译未能启动，请检查所选语言的模型文件。".into())
 }
